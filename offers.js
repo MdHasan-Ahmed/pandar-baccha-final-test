@@ -10,20 +10,15 @@
   // ---- Settings -----------------------------------------------------
   const SLIDE_MS = 5500;          // boro card koto millisecond por por bodlabe
   const CHECKOUT_URL = "checkout.html";
-  const MAX_MINI = 4;             // daane choto card koyta
-  const DEFAULT_FLAG = "ধামাকা অফার";
-  // Layout shobsomoy same thake: 1 ta boro + 4 ta choto card. Chalu offer kom hole baki jayga "Coming Soon" card diye bhore dei.
+  const MAX_MINI = 6;             // daane choto card koyta (2 column x 3 row)
+  const DEFAULT_FLAG = "🔥 ধামাকা অফার";
+  // Layout shobsomoy same thake: 1 ta boro + 6 ta choto card (mot 7). Chalu offer kom hole baki jayga "Coming Soon" card diye bhore dei.
   // Na chaile: false (tahole shudhu Sheet er offer gulo-i dekhabe, offer na thakle section lukiye thakbe)
   const FILL_WITH_COMING_SOON = true;
-  const EMPTY_IDS = [1, 13, 12, 14, 7];          // Coming Soon card e kon product dekhabe (products.js er id)
+  const EMPTY_IDS = [1, 13, 12, 14, 7, 2, 3];          // Coming Soon card e kon product dekhabe (products.js er id)
   const EMPTY_MSG = "নতুন ধামাকা অফার শীঘ্রই আসছে!";
-  // Coming Soon card e timer: Sheet e kono offer er Start somoy na thakle ei somoy dhore ginti hobe.
-  // (Sheet er kono "soon" offer er Start somoy thakle sheta-i age dhora hoy.) Na chaile: ""
-  const SOON_DEFAULT_AT = "2026-12-31T20:00:00+06:00";
   // -------------------------------------------------------------------
 
-  // Sheet e keu fire emoji likhe dileo dekhabe na
-  const noFire = (s) => String(s == null ? "" : s).replace(/\u{1F525}\uFE0F?/gu, "").replace(/[ \t]{2,}/g, " ").trim();
   const $ = (id) => document.getElementById(id);
   const zone = $("ofZone"), stage = $("ofStage"), smallsEl = $("ofSmalls"), bigEl = $("ofBig"), gate = $("ofGate");
   const barI = $("ofBarI"), counter = $("ofCount"), prevBtn = $("ofPrev"), nextBtn = $("ofNext");
@@ -47,7 +42,7 @@
   };
 
   let raw = [], list = [], items = [], cur = 0, open = false, loaded = false, pending = false;
-  // list = Sheet er asol offer. items = list + "Coming Soon" filler (sobshomoy 5 ta, jate layout na bodlay)
+  // list = Sheet er asol offer. items = list + "Coming Soon" filler (sobshomoy 7 ta, jate layout na bodlay)
   const allSoon = () => items.length > 0 && items.every((o) => o.soon);
   // boro card e shudhu chalu offer ghure; chalu na thakle shob soon (tokhon pura section e Coming Soon)
   const bigList = () => { const l = items.filter((o) => !o.soon); return l.length ? l : items; };
@@ -64,23 +59,18 @@
       return {
         p, start: o.start || 0, end: o.end || 0,
         soon: o.state === "soon" && !(o.start && o.start <= now),   // start somoy ese gele nijei live hoye jay
-        title: noFire(o.title) || p.name,
-        message: noFire(o.message),
-        perks: noFire(o.benefit).split(/\n+|\|/).map((x) => x.trim()).filter(Boolean),
-        flag: noFire(o.badge) || DEFAULT_FLAG
+        title: o.title || p.name,
+        message: o.message || "",
+        perks: String(o.benefit || "").split(/\n+|\|/).map((x) => x.trim()).filter(Boolean),
+        flag: o.badge || DEFAULT_FLAG
       };
     }).filter(Boolean);
     list.sort((a, b) => Number(a.soon) - Number(b.soon));     // chalu offer age
     items = list.slice();
-    if (FILL_WITH_COMING_SOON && loaded) {
-      const ups = list.filter((o) => o.soon).map((o) => o.start).filter((t) => t > now);
-      const dflt = SOON_DEFAULT_AT ? Date.parse(SOON_DEFAULT_AT) : 0;
-      const fb = ups.length ? Math.min.apply(null, ups) : (dflt > now ? dflt : 0);
-      items = items.concat(fillers(1 + MAX_MINI - items.length, seen, fb));
-    }
+    if (FILL_WITH_COMING_SOON && loaded) items = items.concat(fillers(1 + MAX_MINI - items.length, seen));
   }
   // baki jayga gulo bhorar jonno "Coming Soon" card (timer chhara)
-  function fillers(n, used, fb) {
+  function fillers(n, used) {
     const out = [];
     if (n <= 0) return out;
     const pool = EMPTY_IDS.concat(PRODUCTS.filter((p) => p.old > p.price).map((p) => p.id), PRODUCTS.map((p) => p.id));
@@ -88,22 +78,21 @@
       const p = Store.BY_ID[id];
       if (out.length >= n || !p || used[p.id] || Store.isOut(p)) return;
       used[p.id] = true;
-      out.push({ p, soon: true, filler: true, start: fb || 0, end: 0, title: p.name, message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
+      out.push({ p, soon: true, filler: true, start: 0, end: 0, title: p.name, message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
     });
-    while (out.length < n) out.push({ p: { id: 0, name: "নতুন অফার", tint: "#fbe3d3" }, soon: true, filler: true, start: fb || 0, end: 0, title: "নতুন অফার", message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
+    while (out.length < n) out.push({ p: { id: 0, name: "নতুন অফার", emoji: "🎁", tint: "#fbe3d3" }, soon: true, filler: true, start: 0, end: 0, title: "নতুন অফার", message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
     return out;
   }
   const off = (p) => (p.old && p.old > p.price ? Math.round(((p.old - p.price) / p.old) * 100) : 0);
   const img = (p) => (p.images && p.images[0]) || p.img || "";
 
   // ---------- pieces ----------
-  const cd = (t, kind, label, cls) => t ? `<span class="of-count ${cls || ""}" data-t="${t}" data-kind="${kind}">${label ? `<span>${label}</span>` : ""}<span class="t"></span></span>` : "";
+  const cd = (t, kind, label, cls) => t ? `<div class="of-count ${cls || ""}" data-t="${t}" data-kind="${kind}">${label ? `<span>${label}</span>` : ""}<div class="t"></div></div>` : "";
   function paint(el) {
     const left = Math.max(0, Number(el.dataset.t) - Date.now());
     const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), c = s % 60;
     if (el.classList.contains("of-cmp")) { el.textContent = (d ? bn(d) + " দিন " : "") + pad(h) + ":" + pad(m) + ":" + pad(c); return; }
-    // দিন বাকি থাকলে দিন-ঘণ্টা-মিনিট-সেকেন্ড, না থাকলে ঘণ্টা-মিনিট-সেকেন্ড (সেকেন্ড সবসময় দেখাবে)
-    const parts = el.classList.contains("four") || d > 0 ? [[d, "দিন"], [h, "ঘণ্টা"], [m, "মিনিট"], [c, "সেকেন্ড"]]
+    const parts = el.classList.contains("four") || d > 0 ? [[d, "দিন"], [h, "ঘণ্টা"], [m, "মিনিট"], [c, "সেকেন্ড"]].filter((x, i) => el.classList.contains("four") || i < 3)
       : [[h, "ঘণ্টা"], [m, "মিনিট"], [c, "সেকেন্ড"]];
     el.classList.toggle("hot", el.dataset.kind === "end" && d === 0 && h < 3);
     el.querySelector(".t").innerHTML = parts.map(([v, l]) => `<span>${pad(v)}<small>${l}</small></span>`).join("");
@@ -112,7 +101,7 @@
     const rem = Store.remaining(p);
     if (!isFinite(rem) || rem > 10 || rem <= 0) return "";
     const pct = typeof p.stock === "number" && p.stock > 0 ? Math.max(8, Math.round((rem / p.stock) * 100)) : 20;
-    return `<div class="of-stock">মাত্র ${bn(rem)} টি বাকি!<i><b style="width:${pct}%"></b></i></div>`;
+    return `<div class="of-stock">🔥 মাত্র ${bn(rem)} টি বাকি!<i><b style="width:${pct}%"></b></i></div>`;
   }
   function actionsHTML(p) {
     const href = `p/${p.id}.html`;
@@ -122,8 +111,8 @@
   }
   function mediaHTML(o) {
     const p = o.p, im = img(p), pc = off(p), href = `p/${p.id}.html`;
-    const pic = im ? `<i class="of-blur" style="background-image:url(&quot;${esc(im)}&quot;)"></i><img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : "";
-    if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">শীঘ্রই আসছে</span></div>`;
+    const pic = im ? `<img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`;
+    if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">⏳ শীঘ্রই আসছে</span></div>`;
     return `<a class="of-media" href="${href}" aria-label="${esc(o.title)}" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}
         <span class="of-flag">${esc(o.flag)}</span>
         ${pc ? `<span class="of-off"><b>${bn(pc)}%</b><small>ছাড়</small></span>` : ""}
@@ -135,7 +124,7 @@
   }
   // card er upor transparent black overlay: "Coming Soon" + timer
   function soonHTML(o, small) {
-    return `<div class="of-soon${small ? " sm" : ""}"><strong class="bn">Coming Soon</strong>
+    return `<div class="of-soon${small ? " sm" : ""}"><span class="of-soon-ic" aria-hidden="true">⏳</span><strong class="bn">Coming Soon</strong>
       ${o.start ? `${small ? "" : `<small class="bn">অফার শুরু হবে ${esc(when(o.start))}</small>`}${cd(o.start, "start", "", small ? "" : "big")}` : `<small class="bn">খুব শীঘ্রই আসছে, চোখ রাখুন!</small>`}
     </div>`;
   }
@@ -153,29 +142,29 @@
         ${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}
         ${o.perks.length ? `<ul class="of-perks bn">${o.perks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         ${priceHTML(p)}
-        ${cd(o.end, "end", "অফার শেষ হতে বাকি")}
+        ${cd(o.end, "end", "⏰ অফার শেষ হতে বাকি")}
         ${stockHTML(p)}
         ${actionsHTML(p)}
       </div>`;
   }
   function miniHTML(o, idx) {
-    const p = o.p, im = img(p), pc = off(p), href = `p/${p.id}.html`, tint = esc(p.tint || "#fbf5d7");
-    const pic = im ? `<i class="of-blur" style="background-image:url(&quot;${esc(im)}&quot;)"></i><img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : "";
-    const badge = !o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : "";
-    const media = o.soon
-      ? `<span class="m-img" style="--tint:${tint}">${pic}${badge}</span>`
-      : `<button class="m-img" type="button" data-go="${idx}" style="--tint:${tint}" aria-label="${esc(o.title)} অফারটি বড় করে দেখুন">${pic}${badge}</button>`;
-    const info = `<div class="m-info bn">
-          <span class="m-name">${o.soon ? esc(o.title) : `<a href="${href}">${esc(o.title)}</a>`}</span>
+    const p = o.p, im = img(p), pc = off(p);
+    const inner = `
+        <span class="m-img" style="--tint:${esc(p.tint || "#fbf5d7")}">
+          ${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
+          ${!o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}
+          ${o.soon ? "" : `<span class="m-go">দেখুন →</span>`}
+        </span>
+        <span class="m-info bn">
+          <span class="m-name">${esc(o.title)}</span>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
           ${o.soon ? "" : `<span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>`}
-          ${!o.soon && o.end ? cd(o.end, "end", "", "mini") : ""}
-          ${o.soon ? "" : actionsHTML(p)}
-        </div>`;
-    // chalu offer: chhobi ba card e click korle boro card e ashe; nam e click korle product page; button gulo (Add to cart / Buy now) nijer kaj kore
+        </span>
+        ${o.soon ? `<span class="m-soon"><b>⏳ Coming Soon</b>${o.start ? `<span class="of-cmp" data-t="${o.start}" data-kind="start"></span>` : ""}</span>` : ""}`;
+    // chalu offer: click korle boro card e ashe. Coming Soon card: click hoy na
     return o.soon
-      ? `<div class="of-mini is-soon" role="group" aria-label="${esc(o.title)} শীঘ্রই আসছে">${media}${info}<span class="m-soon"><b>Coming Soon</b>${o.start ? cd(o.start, "start", "", "mini") : ""}</span></div>`
-      : `<article class="of-mini" data-go="${idx}">${media}${info}</article>`;
+      ? `<div class="of-mini is-soon" role="group" aria-label="${esc(o.title)} শীঘ্রই আসছে">${inner}</div>`
+      : `<button class="of-mini" type="button" data-go="${idx}" aria-label="${esc(o.title)} অফারটি বড় করে দেখুন">${inner}</button>`;
   }
   function allCardHTML(o, i) {
     const p = o.p, href = `p/${p.id}.html`;
@@ -190,16 +179,17 @@
         <h3 class="of-title bn"><a href="${href}">${esc(o.title)}</a></h3>
         ${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}
         ${priceHTML(p)}
-        ${cd(o.end, "end", "অফার শেষ হতে বাকি")}
+        ${cd(o.end, "end", "⏰ অফার শেষ হতে বাকি")}
         ${actionsHTML(p)}
       </div>
     </article>`;
   }
   // sob offer Coming Soon: pura section er majhe boro overlay
   function gateHTML() {
-    const starts = items.map((o) => o.start).filter((t) => t > Date.now());
+    const starts = list.map((o) => o.start).filter((t) => t > Date.now());
     const first = starts.length ? Math.min.apply(null, starts) : 0;
     gate.innerHTML = `<div class="of-gate-in">
+      <span class="of-gate-ic" aria-hidden="true">🔥</span>
       <h3 class="bn">Coming Soon</h3>
       <p class="bn">${first ? `অফার জোন শুরু হবে ${esc(when(first))}` : "নতুন ধামাকা অফার শীঘ্রই আসছে!"}</p>
       ${first ? cd(first, "start", "", "four big") : ""}
@@ -208,7 +198,7 @@
   }
 
   // ---------- render ----------
-  // daner 4 ta choto card: age onno chalu offer gulo (click korle boro card e ashe), tarpor Coming Soon gulo
+  // daner 6 ta choto card: age onno chalu offer gulo (click korle boro card e ashe), tarpor Coming Soon gulo
   function paintSmalls() {
     const b = bigList(), out = [];
     for (let k = 1; k < b.length; k++) out.push({ o: b[(cur + k) % b.length], idx: (cur + k) % b.length });
@@ -283,7 +273,7 @@
   prevBtn.addEventListener("click", () => go(-1));
   nextBtn.addEventListener("click", () => go(1));
   barI.addEventListener("animationend", () => go(1));
-  smallsEl.addEventListener("click", (e) => { if (e.target.closest("a, .actions")) return; const b = e.target.closest("[data-go]"); if (b) show(Number(b.dataset.go), 1); });
+  smallsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) show(Number(b.dataset.go), 1); });
   moreBtn.addEventListener("click", () => {
     open = !open;
     allEl.hidden = !open;

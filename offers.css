@@ -1,5 +1,5 @@
 /* Offer Zone (home page). home.css er pore load hobe, same color/theme variable use kore.
-   Layout: bame ekta boro card (slide hoy), daane 2x2 choto card. */
+   Layout: bame ekta boro card (slide hoy), daane 2x3 choto card (chhobi bame, info daane). */
 
 .of-sec[hidden]{display:none}
 .of-live{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:3px 14px 3px 10px;border-radius:999px;background:#fff;box-shadow:var(--soft-press);
@@ -8,18 +8,17 @@
 @keyframes ofPulse{0%{box-shadow:0 0 0 0 rgba(255,90,60,.55)}70%{box-shadow:0 0 0 9px rgba(255,90,60,0)}100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}}
 
 /* ---------- grid ---------- */
-.of-zone{display:grid;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(14px,2vw,26px)}
+.of-zone{display:grid;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
 .of-smalls{display:contents}
-.of-big{grid-row:1 / 3;position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--card);border-radius:var(--radius);
+.of-big{grid-row:1 / -1;position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--card);border-radius:var(--radius);
   box-shadow:0 4px 14px rgba(99,70,58,.18);border-top:5px solid var(--red)}
 
 /* choto card kom thakle layout */
 .of-zone.s0{grid-template-columns:1fr;grid-template-rows:auto}
 .of-zone.s1{grid-template-columns:1.2fr 1fr;grid-template-rows:auto}
 .of-zone.s1 .of-big{grid-row:auto}
-.of-zone.s2{grid-template-columns:1.2fr 1fr}
-.of-zone.s3{grid-template-columns:1.12fr 1fr 1fr}
-.of-zone.s3 .of-mini:nth-child(3){grid-column:3;grid-row:1 / 3}
+.of-zone.s2{grid-template-columns:1.2fr 1fr;grid-template-rows:repeat(2,1fr)}
+.of-zone.s3,.of-zone.s4{grid-template-rows:repeat(2,1fr)}
 
 /* ---------- boro card ---------- */
 .of-stage{display:grid;flex:1;position:relative;overflow:hidden;--dx:48px}
@@ -80,23 +79,23 @@
 .of-big.hold .of-bar i{animation-play-state:paused}
 @keyframes ofBar{from{width:0}to{width:100%}}
 
-/* ---------- choto card (click korle boro card e ashe) ---------- */
-.of-mini{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;border:0;text-align:left;cursor:pointer;overflow:hidden;color:inherit;font:inherit;
+/* ---------- choto card (click korle boro card e ashe): bame chhobi, daane info ---------- */
+.of-mini{position:relative;display:flex;flex-direction:row;align-items:stretch;min-width:0;min-height:0;padding:0;border:0;text-align:left;cursor:pointer;overflow:hidden;color:inherit;font:inherit;
   background:var(--card);border-radius:var(--radius);box-shadow:0 4px 14px rgba(99,70,58,.18);transition:transform .2s ease,box-shadow .2s ease;animation:ofRise .5s ease backwards}
-.of-mini:nth-child(2){animation-delay:.05s}.of-mini:nth-child(3){animation-delay:.1s}.of-mini:nth-child(4){animation-delay:.15s}
+.of-mini:nth-child(2){animation-delay:.05s}.of-mini:nth-child(3){animation-delay:.1s}.of-mini:nth-child(4){animation-delay:.15s}.of-mini:nth-child(5){animation-delay:.2s}.of-mini:nth-child(6){animation-delay:.25s}
 @keyframes ofRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .of-mini:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(99,70,58,.28)}
 .of-mini:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
-.of-mini .m-img{position:relative;flex:1;min-height:110px;display:grid;place-items:center;font-size:3rem;background:var(--tint,#fbf5d7);overflow:hidden}
+.of-mini .m-img{position:relative;flex:0 0 52%;min-height:120px;display:grid;place-items:center;font-size:3rem;background:var(--tint,#fbf5d7);overflow:hidden}
 .of-mini .m-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
 .of-mini:hover .m-img img{transform:scale(1.07)}
 .of-mini .m-off{position:absolute;top:8px;left:0;background:var(--red);color:#fff;font:700 .78rem "Noto Sans Bengali","Baloo 2",sans-serif;padding:2px 10px}
 .of-mini .m-go{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.94);color:var(--cha);font:700 .75rem "Noto Sans Bengali",sans-serif;padding:2px 10px;border-radius:999px;box-shadow:var(--soft-press);opacity:0;transform:translateY(6px);transition:.2s}
 .of-mini:hover .m-go,.of-mini:focus-visible .m-go{opacity:1;transform:none}
-.of-mini .m-info{padding:10px 14px 12px}
-.of-mini .m-name{display:block;font:700 1rem/1.3 "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
-.of-mini .m-msg{display:block;margin-top:1px;font:400 .82rem/1.4 "Noto Sans Bengali",sans-serif;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
-.of-mini .m-price{display:flex;align-items:baseline;gap:8px;margin-top:3px;font:800 1.1rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--green)}
+.of-mini .m-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 14px}
+.of-mini .m-name{display:block;font:700 1rem/1.3 "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.of-mini .m-msg{display:block;font:400 .82rem/1.4 "Noto Sans Bengali",sans-serif;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.of-mini .m-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font:800 1.1rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--green)}
 .of-mini .m-price s{font:500 .85rem "Baloo Bhai 2",sans-serif;color:var(--muted);opacity:.7}
 
 /* ---------- see more ---------- */
@@ -125,19 +124,20 @@
   .of-all{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:900px){
-  .of-zone,.of-zone.s1,.of-zone.s2,.of-zone.s3{grid-template-columns:repeat(2,1fr);grid-template-rows:auto}
+  .of-zone,.of-zone.s1,.of-zone.s2,.of-zone.s3,.of-zone.s4{grid-template-columns:repeat(2,1fr);grid-template-rows:auto}
   .of-big,.of-zone.s1 .of-big{grid-column:1 / -1;grid-row:auto}
-  .of-zone.s3 .of-mini:nth-child(3){grid-column:auto;grid-row:auto}
-  .of-zone.s1 .of-mini,.of-zone.s3 .of-mini:last-child{grid-column:1 / -1}
-  .of-mini .m-img{flex:none;aspect-ratio:4 / 3;min-height:0}
   .of-media{aspect-ratio:1 / .62}
   .of-all{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  /* mobile: shob kichu 1 column, choto card e chhobi bame + info daane thakbe */
+  .of-zone,.of-zone.s1,.of-zone.s2,.of-zone.s3,.of-zone.s4{grid-template-columns:1fr}
+  .of-mini .m-img{flex-basis:42%;min-height:110px}
 }
 @media (max-width:560px){
   .of-media{aspect-ratio:1 / .78}
   .of-title{font-size:1.25rem}
-  .of-mini .m-info{padding:8px 10px 10px}
-  .of-mini .m-msg{display:none}
+  .of-mini .m-info{padding:8px 12px}
   .of-mini .m-go{display:none}
   .of-count .t span{min-width:40px;font-size:.95rem}
   .of-all{gap:12px}
@@ -201,118 +201,3 @@
 .of-mini.is-soon:hover{transform:none;box-shadow:0 4px 14px rgba(99,70,58,.18)}
 .of-mini.is-soon:hover .m-img img{transform:none}
 .of-ctl[hidden]{display:none}
-
-/* ===== Offer Zone: final layout (heading, image fit, timer design, gol kona) ===== */
-
-/* image kete jabe na, puro dekha jabe (pashe tint rong) */
-.of-media img,.of-mini .m-img img,.of-all-card .of-media img{object-fit:contain}
-.of-big:hover .of-media img,.of-mini:hover .m-img img{transform:none}
-
-/* Heading: "কী খুঁজছেন?" category heading er moto */
-#offer-zone .sec-head h2{font-size:clamp(1.8rem,3.6vw,2.5rem);line-height:1.25;color:var(--cha)}
-#offer-zone .sec-head h2 em{display:block;width:fit-content;margin:4px auto 0;padding:0 4px 10px;
-  font-size:clamp(1.05rem,2vw,1.4rem);font-weight:600;color:var(--green-d);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M3 2Q100 12 197 2' fill='none' stroke='%23ff8a00' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") bottom/100% 9px no-repeat}
-#offer-zone .sec-head p{margin-top:6px;font-size:1rem}
-
-/* Timer: boro card er moto box design, choto card e-o (din / ghonta / minit / second) */
-.of-count.mini{gap:0}
-.of-count.mini .t{gap:4px}
-.of-count.mini .t span{min-width:38px;padding:3px 4px 2px;font-size:.92rem}
-.of-count.mini .t small{font-size:.56rem}
-.of-mini .of-count{margin-top:6px}
-.m-soon{gap:6px;background:rgba(24,14,9,.88)}
-.m-soon .of-count{justify-content:center}
-.m-soon .of-count .t span{background:#fbf5d7;color:var(--cha2)}
-.m-soon .of-count .t small{color:var(--cha2);opacity:.85}
-
-/* Desktop/tablet: boro card = upore chhobi, niche tothyo. Choto card o tai (chhobi upore, tothyo niche) */
-@media (min-width:901px){
-  #offer-zone.home-sec{padding-top:18px;padding-bottom:12px}
-  #offer-zone .sec-head{margin-bottom:16px}
-  .of-live{margin-bottom:6px;padding:2px 12px 2px 9px;font-size:.8rem}
-  .of-zone{--of-r:26px;gap:16px}
-  .of-more{margin-top:14px}
-  .of-stage{min-height:0}
-  .of-media{aspect-ratio:1 / .66}
-  .of-off{width:54px;height:54px;left:10px;bottom:10px}
-  .of-off b{font-size:.95rem}
-  .of-off small{font-size:.66rem}
-  .of-body{gap:6px;padding:12px 18px 8px}
-  .of-title{font-size:1.35rem}
-  .of-msg{padding:4px 10px;font-size:.92rem;line-height:1.45}
-  .of-perks{font-size:.9rem;line-height:1.4;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px 12px}
-  .of-price span{font-size:1.5rem}
-  .of-count .t span{min-width:42px;font-size:1rem}
-  .of-count.mini .t span{min-width:38px;font-size:.92rem}
-  .of-stock{max-width:none}
-  .of-body .actions .btn{padding:8px 18px;font-size:.95rem}
-  .of-ctl{padding:4px 16px 8px}
-  .of-arrows button{width:32px;height:32px}
-  .of-mini .m-img{min-height:120px}
-  .of-mini .m-info{padding:8px 12px 10px}
-  .of-mini .m-price{font-size:1.02rem}
-  .of-mini .m-go{display:none}
-
-  /* shudhu bahirer kona gulo gol */
-  .of-big{border-radius:var(--of-r) 0 0 var(--of-r)}
-  .of-mini{border-radius:0}
-  .of-zone.s4 .of-mini:nth-child(2){border-top-right-radius:var(--of-r)}
-  .of-zone.s4 .of-mini:nth-child(4){border-bottom-right-radius:var(--of-r)}
-  .of-zone.s3 .of-mini:nth-child(3){border-radius:0 var(--of-r) var(--of-r) 0}
-  .of-zone.s2 .of-mini:nth-child(1){border-top-right-radius:var(--of-r)}
-  .of-zone.s2 .of-mini:nth-child(2){border-bottom-right-radius:var(--of-r)}
-  .of-zone.s1 .of-mini:nth-child(1){border-radius:0 var(--of-r) var(--of-r) 0}
-  .of-zone.s0 .of-big{border-radius:var(--of-r)}
-  .of-gate{border-radius:var(--of-r)}
-}
-
-/* ===== Image kono bhabei kata jabe na (boro + choto card) ===== */
-.of-media img,.of-mini .m-img img,.of-all-card .of-media img{object-fit:contain !important;object-position:center}
-@media (min-width:901px){
-  .of-media{aspect-ratio:1 / .8}
-}
-/* boro screen: choto card e chhobi bame, tothyo daane */
-@media (min-width:1101px){
-  .of-mini{flex-direction:row}
-  .of-mini .m-img{flex:0 0 52%;min-height:0}
-  .of-mini .m-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px}
-  .of-mini .m-name{-webkit-line-clamp:2}
-  .of-mini .m-msg{-webkit-line-clamp:2}
-  .of-mini .of-count.mini .t{gap:3px;flex-wrap:wrap}
-  .of-mini .of-count.mini .t span{min-width:34px;font-size:.88rem}
-  .of-mini .m-price{margin-top:4px}
-}
-
-/* ===== Image er pashe card er bg dekha jabe na: ek-i chhobir blur copy pashe bhore dey ===== */
-.of-blur{position:absolute;inset:-24px;z-index:0;background-size:cover;background-position:center;filter:blur(20px) saturate(1.1);transform:scale(1.05);pointer-events:none}
-.of-media img,.of-mini .m-img img{z-index:1}
-.of-media .of-flag,.of-media .of-off{z-index:2}
-.of-mini .m-off{z-index:2}
-
-/* ===== Choto card: Add to cart / Buy now ===== */
-.of-mini .m-img{border:0;padding:0;font:inherit;cursor:pointer;overflow:hidden}
-.of-mini.is-soon .m-img{cursor:default}
-.of-mini .m-info{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
-.of-mini .m-name a{color:inherit;text-decoration:none}
-.of-mini .m-name a:hover{color:var(--green-d)}
-.of-mini .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;width:auto}
-.of-mini .actions .btn{width:auto;padding:5px 11px;font-size:.8rem;border-radius:6px;line-height:1.3}
-
-/* ===== Shob chhobi 1:1 (square): image area shobsomoy exact square, tai kata/pashe-fanka kichu thake na =====
-   Layout: boro card bame (2 bhag), choto card 4 ta daane (2x2). Choto card: upore square chhobi, niche tothyo + Add to cart / Buy now */
-.of-media,.of-all-card .of-media{aspect-ratio:1 / 1;flex:none}
-.of-mini .m-img{aspect-ratio:1 / 1;flex:none;min-height:0}
-@media (min-width:901px){
-  .of-zone,.of-zone.s3,.of-zone.s4{grid-template-columns:2fr 1fr 1fr}
-  .of-zone.s1,.of-zone.s2{grid-template-columns:2fr 1fr}
-  .of-zone{grid-template-rows:auto auto}
-  .of-zone.s3 .of-mini:nth-child(3){grid-column:3;grid-row:1 / 3}
-}
-@media (min-width:1101px){
-  .of-mini{flex-direction:column}
-  .of-mini .m-img{flex:none;width:100%}
-  .of-mini .m-info{flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;padding:10px 14px 14px}
-  .of-mini .m-name,.of-mini .m-msg{-webkit-line-clamp:1}
-  .of-mini .actions{margin-top:auto;padding-top:8px}
-}
