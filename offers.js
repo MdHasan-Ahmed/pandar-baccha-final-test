@@ -11,7 +11,7 @@
   const SLIDE_MS = 5500;          // boro card koto millisecond por por bodlabe
   const CHECKOUT_URL = "checkout.html";
   const MAX_MINI = 4;             // daane choto card koyta
-  const DEFAULT_FLAG = "🔥 ধামাকা অফার";
+  const DEFAULT_FLAG = "ধামাকা অফার";
   // Layout shobsomoy same thake: 1 ta boro + 4 ta choto card. Chalu offer kom hole baki jayga "Coming Soon" card diye bhore dei.
   // Na chaile: false (tahole shudhu Sheet er offer gulo-i dekhabe, offer na thakle section lukiye thakbe)
   const FILL_WITH_COMING_SOON = true;
@@ -19,6 +19,8 @@
   const EMPTY_MSG = "নতুন ধামাকা অফার শীঘ্রই আসছে!";
   // -------------------------------------------------------------------
 
+  // Sheet e keu fire emoji likhe dileo dekhabe na
+  const noFire = (s) => String(s == null ? "" : s).replace(/\u{1F525}\uFE0F?/gu, "").replace(/[ \t]{2,}/g, " ").trim();
   const $ = (id) => document.getElementById(id);
   const zone = $("ofZone"), stage = $("ofStage"), smallsEl = $("ofSmalls"), bigEl = $("ofBig"), gate = $("ofGate");
   const barI = $("ofBarI"), counter = $("ofCount"), prevBtn = $("ofPrev"), nextBtn = $("ofNext");
@@ -59,10 +61,10 @@
       return {
         p, start: o.start || 0, end: o.end || 0,
         soon: o.state === "soon" && !(o.start && o.start <= now),   // start somoy ese gele nijei live hoye jay
-        title: o.title || p.name,
-        message: o.message || "",
-        perks: String(o.benefit || "").split(/\n+|\|/).map((x) => x.trim()).filter(Boolean),
-        flag: o.badge || DEFAULT_FLAG
+        title: noFire(o.title) || p.name,
+        message: noFire(o.message),
+        perks: noFire(o.benefit).split(/\n+|\|/).map((x) => x.trim()).filter(Boolean),
+        flag: noFire(o.badge) || DEFAULT_FLAG
       };
     }).filter(Boolean);
     list.sort((a, b) => Number(a.soon) - Number(b.soon));     // chalu offer age
@@ -92,7 +94,8 @@
     const left = Math.max(0, Number(el.dataset.t) - Date.now());
     const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), c = s % 60;
     if (el.classList.contains("of-cmp")) { el.textContent = (d ? bn(d) + " দিন " : "") + pad(h) + ":" + pad(m) + ":" + pad(c); return; }
-    const parts = el.classList.contains("four") || d > 0 ? [[d, "দিন"], [h, "ঘণ্টা"], [m, "মিনিট"], [c, "সেকেন্ড"]].filter((x, i) => el.classList.contains("four") || i < 3)
+    // দিন বাকি থাকলে দিন-ঘণ্টা-মিনিট-সেকেন্ড, না থাকলে ঘণ্টা-মিনিট-সেকেন্ড (সেকেন্ড সবসময় দেখাবে)
+    const parts = el.classList.contains("four") || d > 0 ? [[d, "দিন"], [h, "ঘণ্টা"], [m, "মিনিট"], [c, "সেকেন্ড"]]
       : [[h, "ঘণ্টা"], [m, "মিনিট"], [c, "সেকেন্ড"]];
     el.classList.toggle("hot", el.dataset.kind === "end" && d === 0 && h < 3);
     el.querySelector(".t").innerHTML = parts.map(([v, l]) => `<span>${pad(v)}<small>${l}</small></span>`).join("");
@@ -101,7 +104,7 @@
     const rem = Store.remaining(p);
     if (!isFinite(rem) || rem > 10 || rem <= 0) return "";
     const pct = typeof p.stock === "number" && p.stock > 0 ? Math.max(8, Math.round((rem / p.stock) * 100)) : 20;
-    return `<div class="of-stock">🔥 মাত্র ${bn(rem)} টি বাকি!<i><b style="width:${pct}%"></b></i></div>`;
+    return `<div class="of-stock">মাত্র ${bn(rem)} টি বাকি!<i><b style="width:${pct}%"></b></i></div>`;
   }
   function actionsHTML(p) {
     const href = `p/${p.id}.html`;
@@ -159,6 +162,7 @@
           <span class="m-name">${esc(o.title)}</span>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
           ${o.soon ? "" : `<span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>`}
+          ${!o.soon && o.end ? `<span class="m-timer">⏰ <span class="of-cmp" data-t="${o.end}" data-kind="end"></span></span>` : ""}
         </span>
         ${o.soon ? `<span class="m-soon"><b>⏳ Coming Soon</b>${o.start ? `<span class="of-cmp" data-t="${o.start}" data-kind="start"></span>` : ""}</span>` : ""}`;
     // chalu offer: click korle boro card e ashe. Coming Soon card: click hoy na
@@ -189,7 +193,6 @@
     const starts = list.map((o) => o.start).filter((t) => t > Date.now());
     const first = starts.length ? Math.min.apply(null, starts) : 0;
     gate.innerHTML = `<div class="of-gate-in">
-      <span class="of-gate-ic" aria-hidden="true">🔥</span>
       <h3 class="bn">Coming Soon</h3>
       <p class="bn">${first ? `অফার জোন শুরু হবে ${esc(when(first))}` : "নতুন ধামাকা অফার শীঘ্রই আসছে!"}</p>
       ${first ? cd(first, "start", "", "four big") : ""}

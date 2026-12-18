@@ -8,7 +8,7 @@ const OFFER_HEADERS = ["ProductID", "ProductName", "Title", "Message", "Benefit"
   Title       offer er heading (khali rakhle product er nam)
   Message     "ajker offer" er chhoto barta, jemon: "শুধু আজকের জন্য বিশেষ ছাড়!"
   Benefit     offer nile ki ki lav. Ekta ekta kore alada line e (Alt+Enter) ba "|" diye
-  Badge       chhobir upor er level, jemon: "ফ্ল্যাশ সেল" (khali = 🔥 ধামাকা অফার)
+  Badge       chhobir upor er level, jemon: "ফ্ল্যাশ সেল" (khali = ধামাকা অফার)
 
   Start       Offer KOKHON CHALU HOBE. Status = Paused thakle ei somoy ashle nijei Active hoye jabe.
               Tar age card e "Coming Soon" + ei somoy porjonto timer dekhabe. Khali = timer chhara Coming Soon

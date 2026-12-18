@@ -201,3 +201,56 @@
 .of-mini.is-soon:hover{transform:none;box-shadow:0 4px 14px rgba(99,70,58,.18)}
 .of-mini.is-soon:hover .m-img img{transform:none}
 .of-ctl[hidden]{display:none}
+
+/* ---------- Mini card timer (second soho) ---------- */
+.of-mini .m-timer{display:block;margin-top:4px;font:700 .82rem "Noto Sans Bengali","Baloo 2",sans-serif;color:var(--red)}
+.of-mini .m-timer .of-cmp{color:var(--red);font-size:.92rem;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+
+/* ---------- Desktop/tablet: pura Offer Zone ek screen e (niche New Arrival er shuru-o dekha jay) ---------- */
+@media (min-width:901px){
+  #offer-zone.home-sec{padding-top:18px;padding-bottom:12px}
+  #offer-zone .sec-head{margin-bottom:12px;max-width:none}
+  #offer-zone .sec-head h2{font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.2}
+  #offer-zone .sec-head h2 em{display:inline;margin-left:.35em}
+  #offer-zone .sec-head p{margin-top:2px;font-size:.95rem}
+  .of-live{margin-bottom:6px;padding:2px 12px 2px 9px;font-size:.8rem}
+  .of-zone{gap:16px}
+  .of-more{margin-top:14px}
+  .of-stage{min-height:0}
+  .of-media{aspect-ratio:1 / .6}
+  .of-off{width:54px;height:54px;left:10px;bottom:10px}
+  .of-off b{font-size:.95rem}
+  .of-off small{font-size:.66rem}
+  .of-body{gap:5px;padding:12px 16px 8px}
+  .of-title{font-size:1.25rem}
+  .of-msg{padding:4px 10px;font-size:.92rem;line-height:1.45}
+  .of-perks{font-size:.9rem;line-height:1.4;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px 12px}
+  .of-price span{font-size:1.45rem}
+  .of-count .t span{min-width:40px;font-size:.98rem}
+  .of-stock{max-width:none}
+  .of-body .actions .btn{padding:7px 18px;font-size:.92rem}
+  .of-ctl{padding:4px 16px 8px}
+  .of-arrows button{width:32px;height:32px}
+  .of-mini .m-img{min-height:84px}
+  .of-mini .m-info{padding:7px 12px 9px}
+  .of-mini .m-price{font-size:1.02rem}
+}
+
+/* boro screen: boro card ta ar choto card gulo পাশাপাশি (chhobi bame, tothyo daane) */
+@media (min-width:1101px){
+  .of-zone{grid-template-columns:1.7fr 1fr 1fr}
+  .of-zone.s1{grid-template-columns:1.7fr 1fr}
+  .of-zone.s2{grid-template-columns:1.7fr 1fr}
+  .of-slide{flex-direction:row;height:100%}
+  .of-slide.enter,.of-slide.leave{height:100%}
+  .of-slide .of-media{flex:0 0 44%;aspect-ratio:auto;min-height:280px}
+  .of-slide .of-body{flex:1;min-width:0;justify-content:center;padding:14px 18px 10px}
+  .of-mini{flex-direction:row}
+  .of-mini .m-img{flex:0 0 42%;min-height:0}
+  .of-mini .m-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px}
+  .of-mini .m-msg{-webkit-line-clamp:2}
+  .of-mini .m-go{display:none}
+}
+@media (min-width:1101px){
+  .of-slide .wish-btn{right:auto;left:calc(44% - 46px)}
+}
