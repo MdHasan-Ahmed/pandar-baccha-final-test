@@ -18,7 +18,7 @@
   const barI = document.getElementById("ofBarI"), counter = document.getElementById("ofCount");
   const prevBtn = document.getElementById("ofPrev"), nextBtn = document.getElementById("ofNext");
   const moreBox = document.getElementById("ofMoreBox"), moreBtn = document.getElementById("ofMore");
-  const allEl = document.getElementById("ofAll"), ctl = document.getElementById("ofCtl");
+  const allEl = document.getElementById("ofAll"), ctl = document.getElementById("ofCtl"), emptyEl = document.getElementById("ofEmpty");
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const bn = (s) => String(s).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
@@ -28,7 +28,7 @@
 
   let raw = [];        // server theke asha offer
   let list = [];       // product er sathe mila, ekhon dekhanor jonno
-  let cur = 0, open = false;
+  let cur = 0, open = false, loaded = false;   // loaded = server theke uttor esheche (offer na thakleo)
   let tickT = null;
 
   // ---------- data ----------
@@ -177,9 +177,17 @@
   }
   function render() {
     build();
-    if (!list.length) { sec.hidden = true; stage.innerHTML = ""; return; }
-    sec.hidden = false;
     stage.innerHTML = "";
+    if (!list.length) {
+      // offer nai: server theke uttor eshe thakle "kono offer nai" box dekhabo, na hole (load hoyni/fail) section lukiye rakhi
+      sec.hidden = !loaded;
+      sec.classList.add("of-empty-on");
+      zone.hidden = true; moreBox.hidden = true; allEl.hidden = true; emptyEl.hidden = false;
+      return;
+    }
+    sec.hidden = false;
+    sec.classList.remove("of-empty-on");
+    zone.hidden = false; emptyEl.hidden = true; allEl.hidden = !open;
     if (cur >= list.length) cur = 0;
     const multi = list.length > 1;
     ctl.hidden = !multi;
@@ -256,13 +264,13 @@
     if (typeof SITE === "undefined" || !SITE.orderEndpoint) return;
     try {
       const c = JSON.parse(sessionStorage.getItem("offersCache") || "null");
-      if (c && Date.now() - c.t < 60000 && Array.isArray(c.list)) { raw = c.list; render(); return; }
+      if (c && Date.now() - c.t < 60000 && Array.isArray(c.list)) { raw = c.list; loaded = true; render(); return; }
     } catch (e) {}
     fetch(SITE.orderEndpoint + "?action=offers")
       .then((r) => r.json())
       .then((d) => {
         if (!d || !d.ok || !Array.isArray(d.offers)) return;
-        raw = d.offers;
+        raw = d.offers; loaded = true;
         try { sessionStorage.setItem("offersCache", JSON.stringify({ t: Date.now(), list: raw })); } catch (e) {}
         render();
       })
