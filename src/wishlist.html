@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wishlist – pandar Baccha</title>
+<meta name="description" content="Your saved products.">
+<link rel="icon" type="image/png" href="images/pandar fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhai+2:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<div class="frame">
+
+  {{nav}}
+
+  <header class="page-head">
+    <h1>My Wishlist</h1>
+    <p>Products you saved. They stay in this browser.</p>
+  </header>
+
+  <main class="wl shop">
+    <div class="grid" id="grid"></div>
+    <div class="wl-empty" id="empty" hidden>
+      <p>Your wishlist is empty. Tap the heart on any product to save it.</p>
+      <a class="btn g" href="shop.html">Shop All</a>
+    </div>
+  </main>
+
+  {{footer}}
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="nav.js"></script>
+<script src="products.js"></script>
+<script src="cart-core.js"></script>
+<script src="cart.js"></script>
+<script>
+(function () {
+  const grid = document.getElementById("grid"), empty = document.getElementById("empty");
+  const money = (n) => "৳" + n.toLocaleString("en-US");
+  const CAT = { toys: "Toys", clothing: "Clothing", accessories: "Accessories" };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function card(p) {
+    const href = "p/" + p.id + ".html";
+    const im = (p.images && p.images[0]) || p.img;
+    const out = Store.isOut(p);
+    const pick = Store.hasOptions(p) && !out;
+    return '<article class="card" data-href="' + href + '">' + window.wishBtn(p.id) +
+      '<a class="thumb-link" href="' + href + '" aria-label="' + esc(p.name) + '"><div class="thumb" style="--tint:' + esc(p.tint) + '">' +
+      (out ? '<span class="badge soldout">Sold out</span>' : "") +
+      (im ? '<img src="' + esc(im) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<span aria-hidden="true">' + p.emoji + '</span>') +
+      '</div></a><div class="info"><p class="cat">' + (CAT[p.cat] || "") + '</p>' +
+      '<h3 class="name bn"><a href="' + href + '">' + esc(p.name) + '</a></h3>' +
+      '<div class="price">' + money(p.price) + (p.old ? "<s>" + money(p.old) + "</s>" : "") + '</div>' +
+      (pick ? '<div class="actions single"><a class="btn g" href="' + href + '">Choose options</a></div>'
+            : '<div class="actions single"><button class="btn g add" type="button" data-id="' + p.id + '"' + (out ? " disabled" : "") + '>Add to cart</button></div>') +
+      '</div></article>';
+  }
+
+  function render() {
+    const ids = Wish.read();
+    const list = ids.map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
+    grid.innerHTML = list.map(card).join("");
+    empty.hidden = list.length > 0;
+  }
+  // Un-hearting removes the card from this page
+  document.addEventListener("wish:changed", render);
+
+  grid.addEventListener("click", (e) => {
+    const add = e.target.closest(".add");
+    if (add) {
+      const n = Store.add(String(add.dataset.id), 1);
+      const t = document.getElementById("toast");
+      t.textContent = n ? "Added to cart" : "Can't add more of this product";
+      t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800);
+      return;
+    }
+    const c = e.target.closest(".card");
+    if (c && !e.target.closest("a,button")) location.href = c.dataset.href;
+  });
+  render();
+})();
+</script>
+</body>
+</html>

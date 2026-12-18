@@ -1,0 +1,24 @@
+# Shudhu ":" er pore likho. Na lagle khali rakho.
+# cat: toys / clothing / accessories (ekta likho)
+# badge: New ba Sale (na lagle khali)
+# features: ekta ekta kore "|" diye alada koro, jemon: নরম কাপড় | ধোয়া যায়
+# stock: koyta ache (number). Khali = sob somoy ache. 0 = স্টক শেষ
+# colors: comma diye, jemon: লাল, নীল, সাদা  (customer bechbe. na lagle khali)
+# sizes: comma diye, jemon: S, M, L  ba  ০–৬ মাস, ৬–১২ মাস  (customer bechbe. na lagle khali)
+# desc e notun line lagle \n likho, jemon: prothom line\ndwitiyo line
+# photos: images/products/ e rakha file naam, comma diye. Prothom ta shop card e dekhabe
+# best: yes dile home page er বেস্ট সেলার e dekhabe (max 4 ta)
+name: 
+cat: toys
+price: 
+old: 
+badge: 
+age: 
+short: 
+desc: 
+features: 
+stock: 
+colors: 
+sizes: 
+photos: 
+best: no

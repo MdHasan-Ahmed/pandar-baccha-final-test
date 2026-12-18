@@ -1,0 +1,14 @@
+/* Track Order page – contact.css er card/field style use kore */
+.track{max-width:620px;margin:0 auto;padding:16px 16px 80px;display:grid;gap:24px}
+.form-card[hidden]{display:none}
+.steps{list-style:none;margin:20px 0;padding:0}
+.steps li{position:relative;padding:0 0 22px 40px;color:var(--muted)}
+.steps li::before{content:"";position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:#e8ddd3}
+.steps li::after{content:"";position:absolute;left:9px;top:24px;bottom:-2px;width:4px;background:#e8ddd3}
+.steps li:last-child{padding-bottom:0}
+.steps li:last-child::after{display:none}
+.steps li.on{color:var(--ink);font-weight:700}
+.steps li.on::before{content:"✓";background:var(--green);color:#fff;text-align:center;line-height:22px}
+.steps li.on:has(+ li.on)::after{background:var(--green)}
+.cancel{color:#c0392b;font-weight:700}
+.total{font-weight:800}

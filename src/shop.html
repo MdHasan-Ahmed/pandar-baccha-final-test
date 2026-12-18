@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pandar Baccha">
+<meta property="og:title" content="Shop All – pandar Baccha">
+<meta property="og:description" content="খেলনা, পোশাক ও অ্যাক্সেসরিজ – সব একসাথে।">
+<meta property="og:image" content="{{site_url}}images/share-default.jpg">
+<meta property="og:url" content="{{site_url}}shop.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop All – pandar Baccha</title>
+<meta name="description" content="খেলনা, পোশাক ও অ্যাক্সেসরিজ – সব একসাথে।">
+<link rel="icon" type="image/png" href="images/pandar fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhai+2:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<div class="frame">
+
+  {{nav}}
+
+  <header class="shop-head">
+    <h1 class="bn">আপনার সোনামণির জন্য <em>সব কিছু</em> এক জায়গায়</h1>
+    <p class="bn">খেলনা, পোশাক ও অ্যাক্সেসরিজ থেকে পছন্দের জিনিসটি বেছে নিন।</p>
+  </header>
+
+  <main class="shop">
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="Category">
+        <button class="chip" data-cat="all" aria-pressed="true">All</button>
+        <button class="chip" data-cat="clothing" aria-pressed="false">Clothing</button>
+        <button class="chip" data-cat="toys" aria-pressed="false">Toys</button>
+        <button class="chip" data-cat="shoes" aria-pressed="false">Shoes</button>
+        <button class="chip" data-cat="bags" aria-pressed="false">Bags</button>
+        <button class="chip" data-cat="feeding" aria-pressed="false">Feeding</button>
+        <button class="chip" data-cat="care" aria-pressed="false">Care</button>
+        <button class="chip" data-cat="accessories" aria-pressed="false">Accessories</button>
+        <button class="chip" data-cat="bedding" aria-pressed="false">Bedding</button>
+        <button class="chip" data-cat="learning" aria-pressed="false">Learning</button>
+        <button class="chip" data-cat="combo" aria-pressed="false">Combo Offer</button>
+      </div>
+      <div class="controls">
+        <label class="field"><span class="sr">Sort by</span>
+          <select id="sort">
+            <option value="featured">Featured</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+            <option value="new">Newest</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="chips age-chips bn" id="ageChips" role="group" aria-label="বয়স">
+      <button class="chip" type="button" data-age="" aria-pressed="true">সব বয়স</button>
+      <button class="chip" type="button" data-age="0-6m" aria-pressed="false">০–৬ মাস</button>
+      <button class="chip" type="button" data-age="6-12m" aria-pressed="false">৬–১২ মাস</button>
+      <button class="chip" type="button" data-age="1-2y" aria-pressed="false">১–২ বছর</button>
+      <button class="chip" type="button" data-age="2y" aria-pressed="false">২+ বছর</button>
+    </div>
+
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <noscript><p class="bn">পণ্য দেখতে JavaScript চালু করুন।</p></noscript>
+    <div class="empty" id="empty" hidden>
+      <p>No products found.</p>
+      <button class="btn g" id="reset" type="button">Show all products</button>
+    </div>
+  </main>
+
+  {{footer}}
+</div>
+
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="nav.js"></script>
+<script src="products.js"></script>
+<script src="cart-core.js"></script>
+<script src="cart.js"></script>
+<script src="shop.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>

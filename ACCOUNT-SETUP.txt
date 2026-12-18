@@ -1,0 +1,54 @@
+ACCOUNT SYSTEM SETUP (Sign Up / Sign In / Google / Account page)
+================================================================
+
+PART 1: Apps Script e notun code boshano (must)
+-----------------------------------------------
+1. script.google.com e apnar Apps Script project kholo.
+2. apps-script/Code.gs er shob kichu copy kore editor er Code.gs e paste koro (purono ta replace).
+3. Upore function dropdown theke  setup  select kore Run koro.
+   -> Customers naam e notun sheet toiri hobe, Orders sheet e CustomerID column jog hobe.
+   -> Permission chaibe: Allow koro.
+4. Deploy > Manage deployments > pencil icon > Version: "New version" > Deploy.
+   (Same deployment edit korle URL ager moto thakbe, site.config.json bodlate hobe na.)
+5. Site er file gulo GitHub e upload koro.
+
+Ekhon theke Sign Up / Sign In kaj korbe. OTP code customer er EMAIL e jabe (free).
+Google Mail er limit: din e proay 100 ta email. Order barle SMS e jao (Part 3).
+
+PART 2: Continue with Google (free)
+-----------------------------------
+1. console.cloud.google.com > notun Project banao.
+2. APIs & Services > OAuth consent screen > External > app name "pandar Baccha", support email dao > Save.
+   Publishing status: "In production" korle shobai use korte parbe (Testing e thakle shudhu test user).
+3. APIs & Services > Credentials > Create credentials > OAuth client ID > Web application.
+   Authorized JavaScript origins e dao:   https://mdhasan-ahmed.github.io
+4. Client ID (xxxx.apps.googleusercontent.com) copy koro.
+5. site.config.json e  "googleClientId": "..."  e boshao, tarpor  node tools/build.js  chalao.
+   (node na thakle config.js e googleClientId: "..." line e boshale-o hobe.)
+6. Apps Script > Project Settings > Script properties > Add:
+      GOOGLE_CLIENT_ID = (same client id)
+7. Site upload koro. Sign In page e "Continue with Google" button ashbe.
+
+PART 3: OTP SMS e pathano (pore, jokhon ready)
+----------------------------------------------
+Apps Script > Project Settings > Script properties e dao:
+
+ A) Nijer Android phone er SIM (textbee.dev):
+      OTP_CHANNEL      = textbee
+      TEXTBEE_API_KEY  = (textbee dashboard theke)
+      TEXTBEE_DEVICE_ID= (textbee dashboard e apnar device er ID)
+    Phone e textbee app install kore login koro, battery optimization bondho koro, SIM chalu rakho.
+
+ B) sms.net.bd:
+      OTP_CHANNEL      = smsnetbd
+      SMSNETBD_API_KEY = (dashboard theke)
+
+Test: editor e testSms function Run koro (age Code.gs er testSms e nijer number boshao).
+Deploy > New version dite bhulo na na. Site e kono change lagbe na.
+Phone SMS channel e verify hole customer er ager (same phone) order gulo-o account e dekhabe.
+Email channel e shudhu account theke kora notun order dekhabe (onner phone number diye
+onno karo order dekha jeno na jay).
+
+Customers sheet e ki thake: Created, CustomerID, Name, Phone, Email, Address, Via (Phone/Google), PhoneVerified, LastLogin.
+Orders sheet er CustomerID column e kon customer order korechhe ta thake.
+Order er Status "সম্পন্ন" hole "পেয়েছেন", "বাতিল" hole "বাতিল", baki "চলমান" hishebe ginte hobe.

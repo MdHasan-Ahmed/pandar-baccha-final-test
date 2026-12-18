@@ -1,0 +1,30 @@
+/* Privacy + Terms pages – loads AFTER style.css and reuses its variables */
+
+.legal-head{padding:56px var(--pad-x,clamp(16px,5vw,72px)) 24px;max-width:900px;margin:0 auto;text-align:center}
+.legal-head h1{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;font-size:clamp(1.9rem,4.6vw,3.2rem);line-height:1.25;margin:0 0 12px}
+.legal-head h1 em{display:block;font-style:normal;color:var(--green)}
+.legal-head p{margin:0 auto;color:var(--muted);font-weight:400;font-size:1.05rem;max-width:36em;font-family:"Noto Sans Bengali",sans-serif}
+.legal-head .updated{margin-top:14px;font-size:.95rem;color:var(--cha)}
+
+.legal{max-width:900px;margin:0 auto;padding:8px clamp(16px,5vw,72px) 80px;display:grid;gap:18px}
+
+/* Jump links */
+.legal-toc{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 10px;padding:0;list-style:none}
+.legal-toc a{display:inline-block;font:700 .95rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--cha);text-decoration:none;
+  background:var(--card);border-radius:8px;padding:6px 16px;box-shadow:var(--soft);transition:transform .2s ease,box-shadow .2s ease}
+.legal-toc a:hover{transform:scale(1.04);box-shadow:var(--soft-hover)}
+
+/* Section cards */
+.sec{background:#fff8f1;border-radius:0;box-shadow:var(--soft);padding:clamp(20px,3vw,30px)}
+.sec h2{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;font-size:1.25rem;line-height:1.35;margin:0 0 10px;color:var(--ink)}
+.sec p,.sec li{font-family:"Noto Sans Bengali",sans-serif;font-weight:400;font-size:1.02rem;line-height:1.8;color:var(--muted)}
+.sec p{margin:0 0 10px;max-width:42em}
+.sec p:last-child{margin-bottom:0}
+.sec ul{margin:0 0 10px;padding-left:1.3em;max-width:42em}
+.sec li{margin-bottom:4px}
+.sec li::marker{color:var(--green)}
+.sec a{color:var(--green-d);font-weight:500}
+
+/* Contact strip: baki style, style.css e */
+.help{margin-top:18px}
+

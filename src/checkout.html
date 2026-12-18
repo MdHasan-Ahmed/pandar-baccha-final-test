@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pandar Baccha">
+<meta property="og:title" content="Order – pandar Baccha">
+<meta property="og:description" content="আপনার অর্ডার নিশ্চিত করুন।">
+<meta property="og:image" content="{{site_url}}images/share-default.jpg">
+<meta property="og:url" content="{{site_url}}checkout.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order – pandar Baccha</title>
+<meta name="description" content="আপনার অর্ডার নিশ্চিত করুন।">
+<link rel="icon" type="image/png" href="images/pandar fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhai+2:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="checkout.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+<div class="frame">
+
+  {{nav}}
+
+  <header class="co-head">
+    <h1 class="bn">অর্ডার <em>নিশ্চিত করুন</em></h1>
+    <p class="bn">নাম, ঠিকানা ও ফোন নম্বর দিন। আমরা ফোনে কনফার্ম করে দ্রুত পাঠিয়ে দেব।</p>
+  </header>
+
+  <main class="co">
+
+    <!-- Cart khali hole -->
+    <section class="panel state" id="emptyBox" hidden>
+      <div class="big" aria-hidden="true">🧸</div>
+      <h2 class="bn">আপনার কার্ট খালি</h2>
+      <p class="bn">অর্ডার করতে আগে পছন্দের পণ্য বেছে নিন।</p>
+      <a class="btn g" href="shop.html">Go to shop</a>
+    </section>
+
+    <!-- Order form -->
+    <form class="co-grid" id="orderForm" hidden>
+        <div class="hp" aria-hidden="true">
+    <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+  </div>
+
+      <div class="co-left">
+        <section class="panel" aria-labelledby="t1">
+          <h2 class="bn" id="t1">আপনার তথ্য</h2>
+          <label class="field"><span class="bn">নাম</span>
+            <input name="name" type="text" autocomplete="name" required>
+          </label>
+          <label class="field"><span class="bn">ফোন নম্বর</span>
+            <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX"
+                   pattern="^(\+?88)?01[3-9][0-9]{8}$" title="সঠিক মোবাইল নম্বর দিন, যেমন 01712345678" required>
+          </label>
+          <label class="field"><span class="bn">ইমেইল (ঐচ্ছিক)</span>
+            <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com">
+          </label>
+          <label class="field"><span class="bn">পুরো ঠিকানা</span>
+            <textarea name="address" rows="3" placeholder="বাসা/রোড নম্বর, এলাকা, থানা, জেলা" required></textarea>
+          </label>
+          <label class="field last"><span class="bn">বিশেষ নির্দেশনা (ঐচ্ছিক)</span>
+            <textarea name="note" rows="2"></textarea>
+          </label>
+        </section>
+
+        <section class="panel" aria-labelledby="t2">
+          <h2 class="bn" id="t2">ডেলিভারি এলাকা</h2>
+          <div class="opts">
+            <label class="opt">
+              <input type="radio" name="area" value="dhaka" checked>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="t"><strong class="bn">ঢাকার ভিতরে</strong><small class="bn">১–২ কর্মদিবস</small></span>
+              <span class="p" data-fee="dhaka"></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="area" value="outside">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="t"><strong class="bn">ঢাকার বাইরে</strong><small class="bn">৩–৫ কর্মদিবস</small></span>
+              <span class="p" data-fee="outside"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="t3">
+          <h2 class="bn" id="t3">পেমেন্ট</h2>
+          <div class="opts">
+            <label class="opt">
+              <input type="radio" name="pay" value="cod" checked>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="t"><strong class="bn">ক্যাশ অন ডেলিভারি</strong><small class="bn">পণ্য হাতে পেয়ে টাকা দিন</small></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="pay" value="bkash">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="t"><strong class="bn">বিকাশ</strong><small class="bn">আগে টাকা পাঠিয়ে ট্রানজেকশন আইডি দিন</small></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="pay" value="nagad">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="t"><strong class="bn">নগদ</strong><small class="bn">আগে টাকা পাঠিয়ে ট্রানজেকশন আইডি দিন</small></span>
+            </label>
+          </div>
+
+          <div class="pay-info" id="payInfo" hidden>
+            <p class="bn"><b id="payName"></b> অ্যাপ থেকে <b id="payNum"></b> নম্বরে <b id="payAmt"></b> Send Money করুন। এরপর নিচে ট্রানজেকশন আইডি (TrxID) লিখুন।</p>
+            <label class="field last"><span class="bn">ট্রানজেকশন আইডি (TrxID)</span>
+              <input name="trxid" type="text" autocomplete="off" maxlength="20" placeholder="যেমন 9AB3C4D5EF">
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel summary" aria-labelledby="t4">
+        <h2 class="bn" id="t4">আপনার অর্ডার</h2>
+        <div class="items" id="items"></div>
+
+        <div class="coupon" id="couponBox" hidden>
+          <style>
+            .coupon{margin:4px 0 14px}
+            .coupon label{display:block;font-weight:700;margin-bottom:6px;color:var(--ink)}
+            .coupon-row{display:flex;gap:8px}
+            .coupon-row input{flex:1;min-width:0;padding:10px 12px;border:2px solid rgba(0,0,0,.12);border-radius:10px;font:inherit;text-transform:uppercase;background:#fff}
+            .coupon-row input:disabled{background:#f3f0e6}
+            .coupon-row button{padding:10px 18px;border:0;border-radius:10px;background:var(--cha2,#63463a);color:#fff;font:700 1rem "Baloo 2","Noto Sans Bengali",sans-serif;cursor:pointer}
+            .coupon-row button:hover{filter:brightness(1.1)}
+            .coupon .cmsg{margin:6px 0 0;font-size:.95rem}
+            .coupon .cmsg.ok{color:#44700f}.coupon .cmsg.bad{color:#c0492b}
+            .totals .disc b,.totals .disc span{color:#44700f}
+            .totals .row[hidden]{display:none}
+          </style>
+          <label class="bn" for="couponIn">কুপন কোড আছে?</label>
+          <div class="coupon-row">
+            <input id="couponIn" type="text" autocomplete="off" autocapitalize="characters" maxlength="30" placeholder="কুপন কোড লিখুন">
+            <button type="button" id="couponBtn">Apply</button>
+          </div>
+          <p class="cmsg bn" id="couponMsg" role="status" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="totals">
+          <div class="row"><span class="bn">সাবটোটাল</span><b id="sub"></b></div>
+          <div class="row disc" id="discRow" hidden><span class="bn" id="discLabel">কুপন ছাড়</span><b id="disc"></b></div>
+          <div class="row"><span class="bn">ডেলিভারি চার্জ</span><b id="fee"></b></div>
+          <div class="row grand"><span class="bn">মোট</span><b id="total"></b></div>
+        </div>
+        <div class="cf-turnstile" data-sitekey="{{turnstile_key}}" data-size="compact"></div>
+        <button class="btn g confirm" type="submit">Confirm order</button>
+        <p class="small bn" id="formNote" role="status" aria-live="polite" hidden></p>
+        <p class="small bn">অর্ডার করার পর আমরা ফোনে কনফার্ম করব।</p>
+      </aside>
+    </form>
+
+    <!-- Order howar por -->
+    <section class="panel state" id="done" hidden>
+      <div class="tick" aria-hidden="true">✓</div>
+      <h2 class="bn">ধন্যবাদ, <span id="doneName"></span>!</h2>
+      <p class="bn">আপনার অর্ডার নম্বর <b id="doneId"></b></p>
+      <p class="bn" id="doneMsg"></p>
+      <div class="state-actions">
+        <a class="btn r" id="invoiceBtn" href="#" hidden>ইনভয়েস (PDF) দেখুন</a>
+        <a class="btn r" href="tel:{{phone_tel}}">Call us</a>
+        <a class="btn g" href="shop.html">Keep shopping</a>
+      </div>
+      <a class="again" id="mailAgain" href="#" hidden>ইমেইল অ্যাপ আবার খুলুন</a>
+    </section>
+
+  </main>
+
+  {{footer}}
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="nav.js"></script>
+<script src="products.js"></script>
+<script src="cart-core.js"></script>
+<script src="checkout.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>

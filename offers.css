@@ -1,0 +1,151 @@
+/* Offer Zone (home page). home.css er pore load hobe, same color/theme variable use kore.
+   Layout: bame ekta boro card (slide hoy), daane 2x2 choto card. */
+
+.of-sec[hidden]{display:none}
+.of-live{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:3px 14px 3px 10px;border-radius:999px;background:#fff;box-shadow:var(--soft-press);
+  font:700 .85rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--red);letter-spacing:.02em}
+.of-live i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:ofPulse 1.4s ease-in-out infinite}
+@keyframes ofPulse{0%{box-shadow:0 0 0 0 rgba(255,90,60,.55)}70%{box-shadow:0 0 0 9px rgba(255,90,60,0)}100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}}
+
+/* ---------- grid ---------- */
+.of-zone{display:grid;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(14px,2vw,26px)}
+.of-smalls{display:contents}
+.of-big{grid-row:1 / 3;position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--card);border-radius:var(--radius);
+  box-shadow:0 4px 14px rgba(99,70,58,.18);border-top:5px solid var(--red)}
+
+/* choto card kom thakle layout */
+.of-zone.s0{grid-template-columns:1fr;grid-template-rows:auto}
+.of-zone.s1{grid-template-columns:1.2fr 1fr;grid-template-rows:auto}
+.of-zone.s1 .of-big{grid-row:auto}
+.of-zone.s2{grid-template-columns:1.2fr 1fr}
+.of-zone.s3{grid-template-columns:1.12fr 1fr 1fr}
+.of-zone.s3 .of-mini:nth-child(3){grid-column:3;grid-row:1 / 3}
+
+/* ---------- boro card ---------- */
+.of-stage{display:grid;flex:1;position:relative;overflow:hidden;--dx:48px}
+.of-slide{grid-area:1 / 1;display:flex;flex-direction:column;min-width:0;transition:transform .55s cubic-bezier(.22,.8,.3,1),opacity .45s ease}
+.of-slide.enter{transform:translateX(var(--dx));opacity:0}
+.of-slide.leave{transform:translateX(calc(var(--dx) * -1));opacity:0;pointer-events:none}
+.of-media{position:relative;display:grid;place-items:center;aspect-ratio:1 / .82;font-size:5rem;background:var(--tint,#fbf5d7);overflow:hidden;text-decoration:none}
+.of-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.of-big:hover .of-media img{transform:scale(1.05)}
+.of-flag{position:absolute;z-index:2;top:12px;left:0;background:var(--red);color:#fff;font:700 .9rem "Baloo 2","Noto Sans Bengali",sans-serif;padding:3px 14px 3px 12px;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.of-off{position:absolute;z-index:2;left:12px;bottom:12px;width:66px;height:66px;border-radius:50%;background:var(--lime);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.28);font-family:"Noto Sans Bengali","Baloo 2",sans-serif;
+  animation:ofWobble 3.2s ease-in-out infinite}
+.of-off b{font-size:1.1rem;font-weight:800}
+.of-off small{font-size:.72rem;font-weight:700}
+@keyframes ofWobble{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-9deg)}94%{transform:rotate(7deg)}97%{transform:rotate(-4deg)}}
+.of-media .wish-btn,.of-all-card .wish-btn{top:12px;right:12px;left:auto}
+
+.of-body{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px clamp(16px,2vw,24px) 14px;flex:1}
+.of-title{margin:0;font:800 clamp(1.3rem,2.2vw,1.7rem)/1.3 "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--ink)}
+.of-title a{color:inherit;text-decoration:none}
+.of-title a:hover{color:var(--green-d)}
+.of-msg{margin:0;width:100%;padding:8px 12px;border-left:4px solid var(--orange);background:#fff6df;color:var(--cha2);font:600 1rem/1.55 "Noto Sans Bengali",sans-serif}
+.of-perks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:400 .98rem/1.5 "Noto Sans Bengali",sans-serif;color:var(--muted)}
+.of-perks li{position:relative;padding-left:24px}
+.of-perks li::before{content:"✓";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font:700 .72rem/18px "Baloo 2",sans-serif;text-align:center;margin-top:3px}
+.of-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-family:"Baloo 2","Noto Sans Bengali",sans-serif}
+.of-price span{font-weight:800;font-size:1.7rem;color:var(--green)}
+.of-price s{font-weight:500;font-size:1.1rem;color:var(--muted);opacity:.75}
+.of-price em{font-style:normal;background:var(--lime);color:var(--ink);font:600 .82rem "Noto Sans Bengali",sans-serif;padding:1px 10px;border-radius:999px}
+
+/* countdown */
+.of-count{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font:600 .88rem "Noto Sans Bengali",sans-serif;color:var(--cha2)}
+.of-count .t{display:flex;gap:5px}
+.of-count .t span{min-width:46px;text-align:center;background:var(--cha);color:#fff;border-radius:6px;padding:3px 6px 2px;font:800 1.05rem/1.1 "Baloo 2",sans-serif}
+.of-count .t small{display:block;font:500 .62rem "Noto Sans Bengali",sans-serif;opacity:.85}
+.of-count.hot .t span{background:var(--red)}
+
+/* stock bar */
+.of-stock{width:100%;max-width:300px;font:600 .82rem "Noto Sans Bengali",sans-serif;color:var(--red)}
+.of-stock i{display:block;height:6px;margin-top:4px;border-radius:999px;background:#f1e3d9;overflow:hidden}
+.of-stock i b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--orange),var(--red))}
+
+.of-body .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:6px;width:auto}
+.of-body .actions .btn{width:auto;font-size:.98rem;padding:9px 20px;border-radius:6px}
+
+/* niche control: arrow + counter + progress */
+.of-ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px clamp(16px,2vw,24px) 12px;border-top:1px dashed rgba(124,92,78,.25)}
+.of-ctl .n{font:700 .95rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--cha)}
+.of-arrows{display:flex;gap:8px}
+.of-arrows button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(219,128,86,.45);transition:background .2s,transform .2s}
+.of-arrows button:hover{background:var(--green-d)}
+.of-arrows button:active{transform:scale(.92)}
+.of-arrows button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.of-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(124,92,78,.12)}
+.of-bar i{display:block;height:100%;width:0;background:var(--red)}
+.of-bar i.run{animation:ofBar var(--ms,5500ms) linear forwards}
+.of-big.hold .of-bar i{animation-play-state:paused}
+@keyframes ofBar{from{width:0}to{width:100%}}
+
+/* ---------- choto card (click korle boro card e ashe) ---------- */
+.of-mini{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;border:0;text-align:left;cursor:pointer;overflow:hidden;color:inherit;font:inherit;
+  background:var(--card);border-radius:var(--radius);box-shadow:0 4px 14px rgba(99,70,58,.18);transition:transform .2s ease,box-shadow .2s ease;animation:ofRise .5s ease backwards}
+.of-mini:nth-child(2){animation-delay:.05s}.of-mini:nth-child(3){animation-delay:.1s}.of-mini:nth-child(4){animation-delay:.15s}
+@keyframes ofRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.of-mini:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(99,70,58,.28)}
+.of-mini:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.of-mini .m-img{position:relative;flex:1;min-height:110px;display:grid;place-items:center;font-size:3rem;background:var(--tint,#fbf5d7);overflow:hidden}
+.of-mini .m-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
+.of-mini:hover .m-img img{transform:scale(1.07)}
+.of-mini .m-off{position:absolute;top:8px;left:0;background:var(--red);color:#fff;font:700 .78rem "Noto Sans Bengali","Baloo 2",sans-serif;padding:2px 10px}
+.of-mini .m-go{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.94);color:var(--cha);font:700 .75rem "Noto Sans Bengali",sans-serif;padding:2px 10px;border-radius:999px;box-shadow:var(--soft-press);opacity:0;transform:translateY(6px);transition:.2s}
+.of-mini:hover .m-go,.of-mini:focus-visible .m-go{opacity:1;transform:none}
+.of-mini .m-info{padding:10px 14px 12px}
+.of-mini .m-name{display:block;font:700 1rem/1.3 "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.of-mini .m-msg{display:block;margin-top:1px;font:400 .82rem/1.4 "Noto Sans Bengali",sans-serif;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.of-mini .m-price{display:flex;align-items:baseline;gap:8px;margin-top:3px;font:800 1.1rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--green)}
+.of-mini .m-price s{font:500 .85rem "Baloo Bhai 2",sans-serif;color:var(--muted);opacity:.7}
+
+/* ---------- see more ---------- */
+.of-more{text-align:center;margin-top:30px}
+.of-more .tp-all{background:none;border-top:0;border-left:0;border-right:0;cursor:pointer}
+.of-more .tp-all .ar{display:inline-block;transition:transform .25s}
+.of-more .tp-all[aria-expanded="true"] .ar{transform:rotate(-90deg)}
+.of-all{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,26px);margin-top:26px}
+.of-all[hidden]{display:none}
+.of-all-card{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border-radius:var(--radius);box-shadow:0 4px 14px rgba(99,70,58,.18);
+  transition:transform .2s ease,box-shadow .2s ease;animation:ofRise .45s ease backwards}
+.of-all-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(99,70,58,.28)}
+.of-all-card .of-media{aspect-ratio:1 / .8;font-size:3.4rem}
+.of-all-card .of-off{width:54px;height:54px}
+.of-all-card .of-off b{font-size:.95rem}
+.of-all-card .of-body{padding:12px 16px 16px;gap:5px}
+.of-all-card .of-title{font-size:1.1rem}
+.of-all-card .of-msg{font-size:.88rem;padding:5px 10px}
+.of-all-card .of-price span{font-size:1.25rem}
+.of-all-card .of-count{font-size:.78rem}
+.of-all-card .of-count .t span{min-width:38px;font-size:.88rem}
+.of-all-card .actions .btn{padding:7px 14px;font-size:.9rem}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .of-all{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:900px){
+  .of-zone,.of-zone.s1,.of-zone.s2,.of-zone.s3{grid-template-columns:repeat(2,1fr);grid-template-rows:auto}
+  .of-big,.of-zone.s1 .of-big{grid-column:1 / -1;grid-row:auto}
+  .of-zone.s3 .of-mini:nth-child(3){grid-column:auto;grid-row:auto}
+  .of-zone.s1 .of-mini,.of-zone.s3 .of-mini:last-child{grid-column:1 / -1}
+  .of-mini .m-img{flex:none;aspect-ratio:4 / 3;min-height:0}
+  .of-media{aspect-ratio:1 / .62}
+  .of-all{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .of-media{aspect-ratio:1 / .78}
+  .of-title{font-size:1.25rem}
+  .of-mini .m-info{padding:8px 10px 10px}
+  .of-mini .m-msg{display:none}
+  .of-mini .m-go{display:none}
+  .of-count .t span{min-width:40px;font-size:.95rem}
+  .of-all{gap:12px}
+  .of-all-card .of-body{padding:10px 12px 14px}
+  .of-all-card .actions{flex-direction:column;width:100%}
+  .of-all-card .actions .btn{width:100%;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .of-live i,.of-off,.of-mini,.of-all-card{animation:none}
+  .of-slide{transition:none}
+}

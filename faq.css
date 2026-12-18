@@ -1,0 +1,107 @@
+/* FAQ page – builds on style.css (colors, fonts, buttons, nav, footer) */
+
+
+
+/* Head + search */
+.faq-head{padding:56px clamp(16px,5vw,72px) 24px;max-width:900px;margin:0 auto;text-align:center}
+.faq-head h1{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;font-size:clamp(1.9rem,4.6vw,3.2rem);line-height:1.25;margin:0 0 12px}
+.faq-head h1 em{display:block;font-style:normal;color:var(--green)}
+.faq-head p{margin:0 auto 28px;color:var(--muted);font-weight:400;font-size:1.05rem;max-width:34em}
+
+.faq-search{display:block;max-width:520px;margin:0 auto}
+.faq-search input{
+  width:100%;
+  font:500 1.05rem "Baloo Bhai 2","Noto Sans Bengali",sans-serif;
+  color:var(--ink);
+  background:#fff;
+  border:0;
+  border-radius:16px;
+  padding:16px 20px;
+  box-shadow:var(--soft);
+  transition:box-shadow .15s;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.faq-search input::placeholder{color:#8a7a72}
+.faq-search input:focus-visible{
+  outline:3px solid var(--orange);
+  outline-offset:2px;
+  box-shadow:var(--soft-hover);
+}
+
+/* Main column */
+.faq{max-width:900px;margin:0 auto;padding:8px clamp(16px,5vw,72px) 80px}
+
+/* Category pills */
+.faq-cats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0 0 28px}
+.cat{
+  font:700 1rem "Baloo 2","Noto Sans Bengali",sans-serif;
+  color:var(--cha);
+  background:transparent;
+  border:2px solid var(--cha);
+  border-radius:8px;
+  padding:6px 22px;
+  cursor:pointer;
+  transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+.cat:hover{background:rgba(124,92,78,.08);transform:scale(1.04)}
+.cat[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.cat:active{transform:scale(.98)}
+.cat:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+/* Accordion cards: no border, soft shadow */
+.faq-list{display:grid;gap:16px}
+details.q{
+  background:var(--card);
+  border:0;
+  border-radius:0;
+  box-shadow:var(--soft);
+  transition:box-shadow .15s;
+}
+details.q[hidden]{display:none}
+details.q:hover{box-shadow:var(--soft-hover)}
+details.q:active{box-shadow:var(--soft-press)}
+
+details.q summary{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:22px 22px;
+  cursor:pointer;
+  list-style:none;
+  color:var(--ink);
+  font-size:1.05rem;
+}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:0}
+
+/* + / – icon */
+.pm{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--green)}
+.pm::before,.pm::after{
+  content:"";position:absolute;left:50%;top:50%;
+  width:14px;height:2.5px;background:#fff;border-radius:2px;
+  transform:translate(-50%,-50%);
+  transition:transform .18s;
+}
+.pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+details.q[open] .pm::after{transform:translate(-50%,-50%) rotate(0deg)}
+
+details.q .a{
+  margin:0;
+  padding:0 22px 22px;
+  color:var(--muted);
+  font-weight:400;
+  font-size:1.02rem;
+  line-height:1.65;
+}
+
+/* Empty state */
+.faq-empty{text-align:center;padding:32px 0}
+.faq-empty[hidden]{display:none}
+.faq-empty p{color:var(--muted);font-weight:400;margin:0 0 16px}
+
+/* Help strip: baki style, style.css e */
+.help{margin-top:48px}
+
+@media (max-width:560px){
+  details.q summary{padding:18px 16px}
+  details.q .a{padding:0 16px 18px}
+}

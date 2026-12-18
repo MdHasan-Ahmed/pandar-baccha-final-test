@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invoice – pandar Baccha</title>
+<link rel="icon" type="image/png" href="images/pandar fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@400;500;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="invoice.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<!-- Screen-only bar (PDF/print e ashe na) -->
+<div class="bar noprint" id="bar" hidden>
+  <div class="bar-msg"><span class="tick" aria-hidden="true">✓</span>
+    <div><b>আপনার অর্ডার সম্পন্ন হয়েছে!</b><small id="barSub">ইনভয়েসটি সংরক্ষণ করে রাখুন।</small></div>
+  </div>
+  <div class="bar-act">
+    <button type="button" class="btn g" id="dlBtn">PDF ডাউনলোড</button>
+    <button type="button" class="btn" id="printBtn">প্রিন্ট</button>
+    <a class="btn" href="shop.html">আরও কেনাকাটা</a>
+  </div>
+</div>
+
+<main class="stage" id="stage">
+  <article class="sheet" id="sheet" hidden>
+
+    <!-- Top: logo + shop name -->
+    <header class="inv-head">
+      <div class="brand">
+        <img id="logo" alt="" crossorigin="anonymous">
+        <div>
+          <h1 id="shopName"></h1>
+          <p id="shopSite"></p>
+        </div>
+      </div>
+      <div class="inv-meta">
+        <span class="tag">INVOICE</span>
+        <p><small>ইনভয়েস / অর্ডার নম্বর</small><b id="invId"></b></p>
+        <p><small>তারিখ</small><b id="invDate"></b></p>
+      </div>
+    </header>
+
+    <!-- Customer + payment -->
+    <section class="cols">
+      <div class="box">
+        <h2>ডেলিভারি তথ্য</h2>
+        <p class="nm" id="cName"></p>
+        <p id="cPhone"></p>
+        <p id="cEmail"></p>
+        <p id="cAddr"></p>
+        <p class="muted" id="cArea"></p>
+      </div>
+      <div class="box">
+        <h2>পেমেন্ট</h2>
+        <p class="nm" id="pMethod"></p>
+        <p id="pTrx"></p>
+        <p class="muted" id="pNote"></p>
+      </div>
+    </section>
+
+    <!-- Items -->
+    <section class="items-wrap">
+      <table class="items">
+        <thead>
+          <tr><th class="c-pic"></th><th>পণ্য</th><th class="r">দাম</th><th class="r">পরিমাণ</th><th class="r">মোট</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <!-- Totals -->
+    <style>.totals .row[hidden]{display:none}</style>
+    <section class="totals">
+      <div class="row"><span>সাবটোটাল</span><b id="tSub"></b></div>
+      <div class="row" id="tDiscRow" hidden><span id="tDiscLabel">কুপন ছাড়</span><b id="tDisc"></b></div>
+      <div class="row"><span id="tFeeLabel">ডেলিভারি চার্জ</span><b id="tFee"></b></div>
+      <div class="row grand"><span>সর্বমোট</span><b id="tTotal"></b></div>
+    </section>
+
+    <!-- Bottom: attractive line + contact -->
+    <footer class="inv-foot">
+      <p class="tagline" id="tagline"></p>
+      <p class="sub" id="subline"></p>
+      <div class="contact">
+        <span id="fPhone"></span>
+        <span id="fEmail"></span>
+        <span id="fHours"></span>
+      </div>
+      <p class="fine">এটি কম্পিউটার-জেনারেটেড ইনভয়েস, স্বাক্ষরের প্রয়োজন নেই। অর্ডারের অবস্থা জানতে আমাদের “অর্ডার ট্র্যাক” পেজে নম্বরটি দিন।</p>
+    </footer>
+  </article>
+
+  <!-- Invoice na paile -->
+  <section class="missing" id="missing" hidden>
+    <h2>ইনভয়েসটি এই ডিভাইসে পাওয়া যায়নি</h2>
+    <p>ইনভয়েস শুধু যে ফোন/ব্রাউজার থেকে অর্ডার করা হয়েছে সেখানেই দেখা যায়। অর্ডারের অবস্থা দেখতে অর্ডার নম্বর ও ফোন নম্বর দিয়ে ট্র্যাক করুন।</p>
+    <p><a class="btn g" href="track.html">অর্ডার ট্র্যাক করুন</a> <a class="btn" href="shop.html">শপে যান</a></p>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="invoice.js"></script>
+</body>
+</html>

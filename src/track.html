@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pandar Baccha">
+<meta property="og:title" content="Track Order – pandar Baccha">
+<meta property="og:description" content="অর্ডার নম্বর ও ফোন নম্বর দিয়ে আপনার অর্ডারের অবস্থা দেখুন।">
+<meta property="og:image" content="{{site_url}}images/share-default.jpg">
+<meta property="og:url" content="{{site_url}}track.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Track Order – pandar Baccha</title>
+<meta name="description" content="অর্ডার নম্বর ও ফোন নম্বর দিয়ে আপনার অর্ডারের অবস্থা দেখুন।">
+<link rel="icon" type="image/png" href="images/pandar fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhai+2:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="contact.css">
+<link rel="stylesheet" href="track.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+<div class="frame">
+
+  {{nav}}
+
+  <header class="contact-head">
+    <h1>আপনার অর্ডার <em>এখন কোথায়?</em></h1>
+    <p>অর্ডার নম্বর আর যে ফোন নম্বর দিয়ে অর্ডার করেছেন সেটি লিখুন।</p>
+  </header>
+
+  <main class="track">
+    <section class="form-card">
+      <form id="trackForm">
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="field"><span>অর্ডার নম্বর</span><input name="id" type="text" placeholder="PB-1001" autocomplete="off" required></label>
+        <label class="field"><span>ফোন নম্বর</span><input name="phone" type="tel" autocomplete="tel" required></label>
+        <div class="cf-turnstile" data-sitekey="{{turnstile_key}}"></div>
+        <button class="btn g" type="submit">Track order</button>
+        <p class="note" id="formNote" role="status" hidden></p>
+      </form>
+    </section>
+    <section class="form-card" id="result" aria-live="polite" hidden></section>
+  </main>
+
+  {{footer}}
+</div>
+<script src="config.js"></script>
+<script src="nav.js"></script>
+<script src="products.js"></script>
+<script src="cart-core.js"></script>
+<script src="cart.js"></script>
+<script src="track.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>

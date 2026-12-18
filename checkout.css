@@ -1,0 +1,120 @@
+/* Checkout page – loads AFTER style.css and reuses its variables.
+   Kono card/input e border nai, shob jaygay soft box-shadow. */
+
+
+.nav-back{font-size:1.05rem;padding:8px 26px}
+
+/* Head */
+.co-head{padding:56px clamp(16px,5vw,72px) 28px;max-width:900px;margin:0 auto;text-align:center}
+.co-head h1{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;font-size:clamp(1.9rem,4.6vw,3.2rem);line-height:1.25;margin:0 0 12px}
+.co-head h1 em{display:block;font-style:normal;color:var(--green)}
+.co-head p{margin:0 auto;color:var(--muted);font-weight:400;font-size:1.05rem;max-width:34em}
+
+/* Layout */
+.co{max-width:1100px;margin:0 auto;padding:16px clamp(16px,5vw,72px) 100px}
+.co-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,3vw,36px);align-items:start}
+.co-left{display:grid;gap:22px}
+.co-grid[hidden],.state[hidden]{display:none}
+
+/* Card (no border) */
+.panel{background:#fff8f1;border:0;border-radius:0;box-shadow:var(--soft);padding:clamp(20px,3vw,30px)}
+.panel h2{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;font-size:1.25rem;margin:0 0 18px;color:var(--ink)}
+
+/* Fields */
+.field{display:block;margin-bottom:18px}
+.field.last{margin-bottom:0}
+.field > span{display:block;font-family:"Noto Sans Bengali",sans-serif;font-weight:700;font-size:.95rem;color:var(--ink);margin-bottom:8px}
+.field input,.field textarea{
+  width:100%;
+  font:500 1.05rem "Baloo Bhai 2","Noto Sans Bengali",sans-serif;
+  color:var(--ink);
+  background:#fff;
+  border:0;
+  border-radius:12px;
+  padding:14px 16px;
+  box-shadow:var(--soft);
+  transition:box-shadow .15s;
+}
+.field textarea{resize:vertical;min-height:90px}
+.field input::placeholder,.field textarea::placeholder{color:#9a8a82;font-weight:400}
+.field input:focus-visible,.field textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px;box-shadow:var(--soft-hover)}
+.field input:user-invalid,.field textarea:user-invalid{box-shadow:0 4px 14px rgba(255,90,60,.45)}
+
+/* Selectable options (delivery / payment) */
+.opts{display:grid;gap:12px}
+.opt{position:relative;display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:center;
+  background:#fff;border:0;border-radius:0;box-shadow:var(--soft);padding:14px 18px;cursor:pointer;
+  transition:box-shadow .2s ease,background .2s ease,transform .2s ease}
+.opt:hover{transform:scale(1.02);box-shadow:var(--soft-hover)}
+.opt:active{transform:scale(.99);box-shadow:var(--soft-press)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .dot{width:22px;height:22px;border-radius:50%;background:#f1e4da}
+.opt:has(input:checked){background:#fde4d2;box-shadow:var(--soft-hover)}
+.opt:has(input:checked) .dot{background:radial-gradient(circle,#fff 0 34%,var(--green) 38%)}
+.opt:has(input:focus-visible){outline:3px solid var(--orange);outline-offset:2px}
+.opt .t strong{display:block;font-size:1rem;color:var(--ink)}
+.opt .t small{display:block;color:var(--muted);font-weight:400;font-size:.9rem}
+.opt .p{font:800 1.1rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--cha)}
+
+/* Summary */
+.summary{position:sticky;top:calc(110px + env(safe-area-inset-top,0px))}
+.items{display:grid;gap:12px;margin-bottom:20px}
+.item{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;
+  background:#fff;border-radius:0;box-shadow:var(--soft);padding:10px 14px 10px 10px}
+.item .th{width:56px;height:56px;border-radius:0;display:grid;place-items:center;font-size:1.9rem;background:var(--tint,#fbf5d7);overflow:hidden}
+.item .th img{width:100%;height:100%;object-fit:cover;display:block}
+.item .nm{font-family:"Noto Sans Bengali",sans-serif;font-weight:700;font-size:.98rem;line-height:1.25;color:var(--ink);margin:0 0 4px}
+.item .unit{font-size:.9rem;color:var(--muted)}
+.item .side{display:grid;justify-items:end;gap:6px}
+.item .line{font:800 1.05rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--cha)}
+
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{width:28px;height:28px;border:0;border-radius:8px;background:#fff8f1;color:var(--cha);
+  font:700 1.1rem/1 "Baloo 2","Noto Sans Bengali",sans-serif;cursor:pointer;box-shadow:var(--soft-press);transition:transform .2s ease,box-shadow .2s ease}
+.qty button:hover{transform:scale(1.1);box-shadow:var(--soft)}
+.qty button:active{transform:scale(.95)}
+.qty button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.qty output{min-width:18px;text-align:center;font:700 1rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--ink)}
+
+.totals{background:#fff;border-radius:0;box-shadow:var(--soft);padding:16px 18px;display:grid;gap:10px;margin-bottom:20px}
+.totals .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--muted)}
+.totals .row b{font:700 1.05rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--ink)}
+.totals .grand{margin-top:6px;color:var(--ink)}
+.totals .grand span{font-weight:800}
+.totals .grand b{font-size:1.5rem;color:var(--green-d)}
+
+.confirm{width:100%;text-align:center;font-size:1.25rem}
+.small{margin:12px 0 0;font-size:.92rem;font-weight:400;color:var(--muted);text-align:center}
+.small[hidden]{display:none}
+
+/* Empty + success states */
+.state{max-width:560px;margin:0 auto;text-align:center}
+.state h2{font-size:1.5rem;margin-bottom:8px}
+.state p{margin:0 0 14px;color:var(--muted);font-weight:400}
+.state .big{font-size:3.6rem;margin-bottom:8px}
+.tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:var(--green);color:#fff;
+  display:grid;place-items:center;font:800 2.2rem "Baloo 2","Noto Sans Bengali",sans-serif;box-shadow:var(--soft)}
+.state-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:20px}
+.again{display:inline-block;margin-top:16px;color:var(--green-d);font-weight:500}
+.again[hidden]{display:none}
+
+
+@media (max-width:900px){
+  .co-grid{grid-template-columns:1fr}
+  .summary{position:static}
+}
+@media (max-width:560px){
+  .nav-back{font-size:.95rem;padding:7px 16px}
+  .item{grid-template-columns:48px 1fr auto;gap:10px}
+  .item .th{width:48px;height:48px;font-size:1.6rem}
+  .opt{padding:12px 14px;gap:10px}
+}
+.cf-turnstile{margin:0 0 16px;display:flex;justify-content:center}
+
+/* bKash / Nagad: taka pathanor nirdesh + TrxID */
+.pay-info{margin-top:18px;background:#fff;border-radius:0;box-shadow:var(--soft);padding:16px 18px}
+.pay-info[hidden]{display:none}
+.pay-info p{margin:0 0 14px;font-family:"Noto Sans Bengali",sans-serif;font-weight:400;font-size:1rem;line-height:1.7;color:var(--muted)}
+.pay-info b{font-weight:800;color:var(--ink)}
+.pay-info #payNum{color:var(--green-d);font-size:1.1rem;white-space:nowrap}
+.pay-info .field input{box-shadow:var(--soft-press);background:#fff8f1}

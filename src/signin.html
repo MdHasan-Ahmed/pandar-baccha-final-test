@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign In – pandar Baccha</title>
+<meta name="description" content="Sign in to pandar Baccha.">
+<link rel="icon" type="image/png" href="images/pandar fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhai+2:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div class="frame">
+
+  {{nav}}
+
+  <header class="page-head">
+    <h1 id="pgTitle">Sign In</h1>
+    <p id="pgSub">ফোন নম্বর, ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।</p>
+  </header>
+
+  <main class="auth" id="authMain">
+    <p class="auth-err" id="msg" role="alert" hidden></p>
+
+    <!-- Sign In -->
+    <section class="auth-card" id="vIn" hidden>
+      <div class="g-wrap" id="gIn"></div>
+      <div class="auth-or g-or" hidden><span>অথবা</span></div>
+      <!-- Password diye sign in (default) -->
+      <form id="fPw" novalidate>
+        <label>ফোন নম্বর
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required>
+        </label>
+        <label>ইমেইল
+          <input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required>
+        </label>
+        <label>পাসওয়ার্ড
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <div class="ts" id="tsPw"></div>
+        <button class="btn" type="submit">Sign In</button>
+        <button class="auth-link" type="button" data-inmode="otp">পাসওয়ার্ড ভুলে গেছেন / নেই? কোড দিয়ে সাইন ইন করুন</button>
+      </form>
+      <!-- Code (OTP) diye sign in -->
+      <form id="fIn" novalidate hidden>
+        <div class="step1">
+          <label>ফোন নম্বর
+            <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required>
+          </label>
+          <label>ইমেইল
+            <input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required>
+          </label>
+          <div class="ts" id="tsIn"></div>
+          <button class="btn" type="submit">কোড পাঠান</button>
+        </div>
+        <div class="step2" hidden>
+          <p class="auth-sent"></p>
+          <label>৬ সংখ্যার কোড
+            <input name="code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+          </label>
+          <label>নতুন পাসওয়ার্ড <small>(ঐচ্ছিক, কমপক্ষে ৬ অক্ষর)</small>
+            <input name="password" type="password" autocomplete="new-password">
+          </label>
+          <button class="btn" type="submit">Sign In</button>
+          <button class="auth-link" type="button" data-back>ফোন/ইমেইল বদলান / আবার কোড পাঠান</button>
+        </div>
+        <button class="auth-link step1-only" type="button" data-inmode="pw">পাসওয়ার্ড দিয়ে সাইন ইন করুন</button>
+      </form>
+      <p class="auth-note">অ্যাকাউন্ট নেই? <button class="auth-link" type="button" data-go="up">Sign Up করুন</button></p>
+    </section>
+
+    <!-- Sign Up -->
+    <section class="auth-card" id="vUp" hidden>
+      <div class="g-wrap" id="gUp"></div>
+      <div class="auth-or g-or" hidden><span>অথবা</span></div>
+      <form id="fUp" novalidate>
+        <div class="step1">
+          <label>পূর্ণ নাম
+            <input name="name" type="text" autocomplete="name" placeholder="আপনার নাম" required>
+          </label>
+          <label>ফোন নম্বর
+            <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required>
+          </label>
+          <label>ঠিকানা
+            <textarea name="address" rows="3" placeholder="বাসা/রোড নম্বর, এলাকা, থানা, জেলা" required></textarea>
+          </label>
+          <label>ইমেইল <small>(ভেরিফিকেশন কোড এখানে যাবে)</small>
+            <input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required>
+          </label>
+          <label>পাসওয়ার্ড <small>(কমপক্ষে ৬ অক্ষর)</small>
+            <input name="password" type="password" autocomplete="new-password" minlength="6" required>
+          </label>
+          <label>পাসওয়ার্ড আবার দিন
+            <input name="password2" type="password" autocomplete="new-password" minlength="6" required>
+          </label>
+          <div class="ts" id="tsUp"></div>
+          <button class="btn" type="submit">কোড পাঠান</button>
+        </div>
+        <div class="step2" hidden>
+          <p class="auth-sent"></p>
+          <label>৬ সংখ্যার কোড
+            <input name="code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+          </label>
+          <button class="btn" type="submit">অ্যাকাউন্ট খুলুন</button>
+          <button class="auth-link" type="button" data-back>তথ্য বদলান / আবার কোড পাঠান</button>
+        </div>
+      </form>
+      <p class="auth-note">আগে থেকেই অ্যাকাউন্ট আছে? <button class="auth-link" type="button" data-go="in">Sign In করুন</button></p>
+    </section>
+
+    <!-- Google diye prothombar: phone + thikana -->
+    <section class="auth-card" id="vG" hidden>
+      <form id="fG" novalidate>
+        <label>পূর্ণ নাম
+          <input name="name" type="text" autocomplete="name" required>
+        </label>
+        <label>ফোন নম্বর
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required>
+        </label>
+        <label>ঠিকানা
+          <textarea name="address" rows="3" placeholder="বাসা/রোড নম্বর, এলাকা, থানা, জেলা" required></textarea>
+        </label>
+        <button class="btn" type="submit">অ্যাকাউন্ট খুলুন</button>
+      </form>
+    </section>
+
+    <!-- Account -->
+    <section class="acct" id="vAcc" hidden>
+      <div class="auth-card acct-top">
+        <div>
+          <h2 id="aName"></h2>
+          <p id="aPhone"></p>
+          <p id="aAddr" class="muted"></p>
+        </div>
+        <button class="btn ghost" type="button" id="signOut">Sign Out</button>
+      </div>
+      <div class="stats">
+        <div><b id="sTotal">0</b><span>মোট অর্ডার</span></div>
+        <div class="ok"><b id="sRec">0</b><span>পেয়েছেন</span></div>
+        <div class="bad"><b id="sCan">0</b><span>বাতিল</span></div>
+        <div class="run"><b id="sRun">0</b><span>চলমান</span></div>
+      </div>
+      <div class="auth-card">
+        <h3>আপনার অর্ডার</h3>
+        <p class="muted" id="oEmpty" hidden>এখনো কোনো অর্ডার নেই।</p>
+        <div id="oList" class="olist"></div>
+        <p class="auth-note" id="oOld" hidden>আগের অর্ডার দেখতে SMS ভেরিফাইড অ্যাকাউন্ট লাগে। এখন থেকে অ্যাকাউন্টে সাইন ইন করে দেওয়া সব অর্ডার এখানে দেখাবে।</p>
+        <p class="auth-note"><a href="track.html">অর্ডার ট্র্যাক করুন</a></p>
+      </div>
+    </section>
+
+    <p class="auth-note center" id="loading">লোড হচ্ছে…</p>
+  </main>
+
+  {{footer}}
+</div>
+<script src="config.js"></script>
+<script src="nav.js"></script>
+<script src="products.js"></script>
+<script src="cart-core.js"></script>
+<script src="cart.js"></script>
+<script src="signin.js"></script>
+</body>
+</html>

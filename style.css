@@ -1,0 +1,433 @@
+:root{
+  --green:#db8056; --green-d:#b86640; --lime:#9ad40f; --orange:#ff8a00; --red:#ff5a3c;
+  --radius:0; /* card/box er kona: 0 = sharp, 12px = soft. Ekhane bodlale home page er shob card bodlabe */
+  --ink:#1c1c1c; --muted:#4a4a44; --cream:#fbfbee; --card:#fff; --cha:#7c5c4e; --cha2:#63463a; --shad:#07070744;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+
+:root{--pad-x:max(clamp(16px,5vw,72px),calc((100% - 1536px) / 2))}
+
+/* Anchor links (#about, #contact) stop below the sticky nav */
+html{scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
+
+body{margin:0;font-family:"Baloo Bhai 2","Baloo 2",system-ui,sans-serif;color:var(--cha);
+  min-height:100vh;padding:0;background:linear-gradient(to bottom,#fbf5d7,#db805667) no-repeat;background-attachment:fixed}
+
+/* overflow:clip (not hidden) so the sticky menu works */
+.frame{width:100%;min-height:100vh;margin:0;overflow:clip;position:relative}
+
+/* ===== Header (not sticky) ===== */
+.top-bar{
+  position:relative;z-index:21;
+  display:grid;grid-template-columns:auto minmax(220px,460px) auto;align-items:center;justify-content:space-between;gap:24px;
+  padding:8px var(--pad-x);
+  background:rgba(251,245,215,.96);
+}
+.logo{display:flex;align-items:center;gap:10px;font:700 1.7rem "Baloo 2","Noto Sans Bengali",sans-serif;text-decoration:none;color:var(--ink)}
+.logo img{height:64px;width:auto;display:block}
+
+/* Search: input + button, no popup */
+.site-search{display:flex;align-items:center;gap:0;background:#fff;border:2px solid rgba(0,0,0,.1);border-radius:999px;padding:3px 3px 3px 18px;transition:border-color .2s,box-shadow .2s}
+.site-search:focus-within{border-color:var(--green);box-shadow:0 4px 14px rgba(99,70,58,.18)}
+.ss-input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 1rem "Baloo Bhai 2","Baloo 2",system-ui,sans-serif;color:var(--ink);padding:9px 8px 9px 0}
+.ss-input::placeholder{color:#8a7b73}
+.ss-input::-webkit-search-cancel-button{display:none}
+.ss-btn{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;padding:0;border:0;border-radius:50%;background:var(--green);color:#fff;cursor:pointer;transition:background .2s,transform .2s}
+.ss-btn:hover{background:var(--green-d)}
+.ss-btn:active{transform:scale(.94)}
+.ss-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+/* Right side icons */
+.top-actions{display:flex;align-items:flex-start;gap:6px}
+.ta{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:62px;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:500 .85rem/1.2 "Baloo Bhai 2","Baloo 2",system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:color .2s,background .2s}
+.ta svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ta:hover,.ta.on,.ta[aria-expanded="true"]{color:var(--green-d);background:rgba(219,128,86,.12)}
+.ta:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.ta-badge{position:absolute;top:0;right:8px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--green);color:#fff;border:2px solid #fbf5d7;display:grid;place-items:center;font:700 .72rem/1 "Baloo 2",sans-serif}
+.ta-badge[hidden]{display:none}
+
+/* More dropdown */
+.more{position:relative}
+.more-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:30;min-width:190px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:12px;box-shadow:0 14px 28px rgba(0,0,0,.16)}
+.more-menu[hidden]{display:none}
+.more-menu a{display:block;padding:10px 14px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:1rem}
+.more-menu a:hover,.more-menu a.on{background:rgba(219,128,86,.14);color:var(--green-d)}
+
+/* ===== Sticky menu (stays at the top while scrolling) ===== */
+.cat-nav{
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:20;
+  padding:0 var(--pad-x);
+  background:var(--cha2);
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+}
+.links{display:flex;align-items:center;justify-content:center;gap:6px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links li{flex:0 0 auto}
+.links a{display:block;padding:14px 18px;color:#fbf5d7;text-decoration:none;font:400 1rem "Baloo Bhai 2","Baloo 2",system-ui,sans-serif;white-space:nowrap;background:none;transition:color .2s}
+.links a:hover{color:#fff}
+/* Selected: kono background nei, shudhu lekha ta theme er solid color + bold */
+.links a.active,.links a.active:hover{background:none;color:var(--green);font-weight:700}
+.links a:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+
+/* Buttons */
+.btn{display:inline-block;font:700 1.15rem "Baloo 2","Noto Sans Bengali",sans-serif;color:#fff;text-decoration:none;padding:10px 38px;border-radius:8px;border:0;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease}
+.btn.g{background:var(--green);box-shadow:0 4px 14px rgba(99,70,58,.18)}
+.btn.r{background:var(--cha);box-shadow:0 4px 14px rgba(99,70,58,.18);font-size:1.3rem;padding:12px 38px}
+.btn:hover{transform:scale(1.04);box-shadow:0 8px 20px rgba(99,70,58,.28)}
+.btn:active{transform:scale(.98);box-shadow:0 2px 8px rgba(99,70,58,.2)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+/* Hero */
+.hero{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:20px;padding:70px var(--pad-x) 80px;min-height:680px}
+h1{font:800 clamp(2.6rem,6.4vw,5rem)/1.05 "Baloo 2","Noto Sans Bengali",sans-serif;margin:0 0 18px;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--green)}
+/* Hero rotating headline: 3 ta lekha ek jayegay stack kora thake, tai height lafay na */
+.hero-rot{display:grid}
+.hero-rot > span{grid-area:1/1;visibility:hidden}
+.hero-rot > span:first-child{visibility:visible}
+
+.hero p{color:var(--muted);font-size:1.15rem;line-height:1.55;max-width:34em;margin:0 0 28px}
+
+/* Kids picture: size + shadow */
+.kids{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.kids img{
+  width:100%;
+  max-width:680px;
+  height:auto;
+  display:block;
+  margin-top:-60px;
+  filter:drop-shadow(0 20px 26px rgba(0,0,0,.35));
+}
+
+/* Bengali font: add class="bn" to any element */
+.bn{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;line-height:1.3}
+.hero p.bn,
+.footer-brand p.bn{font-weight:400}
+
+/* Footer */
+.site-footer{position:relative;z-index:1;background:var(--cha);color:#fff;padding:56px var(--pad-x) 0;
+  border-radius:0}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:36px}
+.footer-brand img{height:70px;width:auto;display:block;margin-bottom:12px;border-radius:12px;padding:6px 10px}
+.footer-brand p{margin:0;font-size:1rem;line-height:1.55;color:rgba(255,255,255,.85);max-width:28em}
+.footer-col h4{font:700 1.15rem "Baloo 2","Noto Sans Bengali",sans-serif;margin:0 0 14px;color:var(--green)}
+.footer-col ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.footer-col a,.footer-bottom a{color:#fff;text-decoration:none;opacity:.88}
+.footer-col a:hover,.footer-bottom a:hover{opacity:1;color:var(--green)}
+.footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:40px;padding:18px 0 calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.2);font-size:.92rem;color:rgba(255,255,255,.8)}
+
+/* Tablet / mobile */
+@media (max-width:960px){
+  html{scroll-padding-top:calc(56px + env(safe-area-inset-top,0px))}
+  .hero{grid-template-columns:1fr;padding-bottom:60px;min-height:0}
+  .kids{max-width:480px;width:100%;margin:0 auto}
+  .kids img{margin-top:0}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .footer-brand{grid-column:1 / -1}
+}
+@media (max-width:560px){
+  .footer-grid{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Floating cart tab (daan pash, majhkhane) — upore icon + koyta item, niche mot taka ===== */
+.float-cart{
+  position:fixed;right:0;top:50%;margin-top:-44px;z-index:30;
+  width:76px;padding:0;border:0;border-radius:12px 0 0 12px;overflow:hidden;
+  display:flex;flex-direction:column;align-items:stretch;
+  background:#fff;cursor:pointer;text-align:center;font-family:"Baloo 2","Noto Sans Bengali",sans-serif;
+  box-shadow:-4px 4px 18px rgba(99,70,58,.28);
+  transition:transform .2s ease,box-shadow .2s ease;transform-origin:right center;
+}
+.float-cart[hidden]{display:none}
+.float-cart:hover{transform:translateX(-3px);box-shadow:-6px 6px 22px rgba(99,70,58,.38)}
+.float-cart:active{transform:translateX(0) scale(.97)}
+.float-cart:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+.float-cart .fc-top{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:9px 6px 7px;background:var(--green);color:#fff;
+}
+.float-cart .fc-top svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.float-cart .fc-count{font-weight:700;font-size:.78rem;line-height:1.1;white-space:nowrap}
+.float-cart .fc-count b{font-weight:800}
+.float-cart .fc-count i{font-style:normal}
+.float-cart .fc-total{
+  display:block;padding:6px 4px;background:#fff;color:var(--green-d);
+  font-weight:800;font-size:.82rem;line-height:1.2;white-space:nowrap;
+}
+@media (max-width:560px){
+  .float-cart{width:64px;margin-top:-38px}
+  .float-cart .fc-top{padding:7px 4px 5px}
+  .float-cart .fc-top svg{width:22px;height:22px}
+  .float-cart .fc-count{font-size:.7rem}
+  .float-cart .fc-total{font-size:.74rem;padding:5px 2px}
+}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes tabBump{0%{transform:translateX(0)}40%{transform:translateX(-8px)}100%{transform:translateX(0)}}
+  .float-cart.bump{animation:tabBump .35s ease}
+}
+
+/* ===== Cart panel (drawer) ===== */
+.drawer-overlay{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35)}
+.drawer-overlay[hidden]{display:none}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:50;
+  width:min(400px,100%);
+  display:flex;flex-direction:column;
+  background:#fff8f1;
+  box-shadow:-8px 0 24px rgba(99,70,58,.25);
+  transform:translateX(100%);visibility:hidden;
+  transition:transform .25s ease,visibility 0s linear .25s;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.drawer.open{transform:translateX(0);visibility:visible;transition:transform .25s ease}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px}
+.drawer-head h2{margin:0;font-size:1.3rem;color:var(--ink)}
+.drawer-close{width:36px;height:36px;border:0;border-radius:8px;background:#fff;color:var(--cha);font:700 1.5rem/1 "Baloo 2","Noto Sans Bengali",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(99,70,58,.2);transition:transform .2s ease}
+.drawer-close:hover{transform:scale(1.1)}
+.drawer-close:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+.drawer-items{flex:1;overflow-y:auto;padding:4px 20px 16px;display:grid;gap:12px;align-content:start}
+.d-item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:#fff;border-radius:0;box-shadow:0 4px 14px rgba(99,70,58,.18);padding:10px}
+.d-item .th{width:52px;height:52px;border-radius:0;display:grid;place-items:center;font-size:1.7rem;background:var(--tint,#fbf5d7);overflow:hidden}
+.d-item .th img{width:100%;height:100%;object-fit:cover}
+.d-item .nm{margin:0 0 2px;font-family:"Noto Sans Bengali",sans-serif;font-weight:700;font-size:.95rem;line-height:1.25;color:var(--ink)}
+.d-item .unit{font-size:.9rem;color:var(--muted)}
+.d-item .side{display:grid;justify-items:end;gap:6px}
+.d-item .line{font:800 1rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--cha)}
+.d-qty{display:inline-flex;align-items:center;gap:8px}
+.d-qty button{width:26px;height:26px;border:0;border-radius:8px;background:#fff8f1;color:var(--cha);font:700 1.05rem/1 "Baloo 2","Noto Sans Bengali",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(99,70,58,.2);transition:transform .2s ease}
+.d-qty button:hover{transform:scale(1.1)}
+.d-qty button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.d-qty output{min-width:18px;text-align:center;font:700 1rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--ink)}
+.drawer-empty{text-align:center;color:var(--muted);padding:40px 0}
+
+.drawer-foot{padding:16px 20px 20px;background:#fff;box-shadow:0 -4px 14px rgba(99,70,58,.12)}
+.drawer-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;color:var(--muted)}
+.drawer-total b{font:800 1.4rem "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--green-d)}
+.drawer-checkout{display:block;width:100%;text-align:center}
+.drawer-checkout.disabled{opacity:.5;pointer-events:none}
+
+body.no-scroll{overflow:hidden}
+
+/* Honeypot: manush dekhe na, bot bhore dey */
+.hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+
+/* ===== Shared: ager alada alada CSS file e chilo, ekhon ekhane ek jaygay ===== */
+:root{
+  --soft: 0 4px 14px rgba(99,70,58,.18);
+  --soft-hover: 0 8px 20px rgba(99,70,58,.28);
+  --soft-press: 0 2px 8px rgba(99,70,58,.2);
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);opacity:0;pointer-events:none;background:var(--cha2);color:#fff;border-radius:12px;padding:10px 22px;font:700 1rem "Baloo 2","Noto Sans Bengali",sans-serif;transition:transform .2s,opacity .2s;z-index:10}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+/* Brown help strip (FAQ, Privacy, Terms). Page onujayi margin-top oi page er CSS e */
+.help{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+  background:var(--cha);color:#fff;border-radius:var(--radius);
+  padding:26px clamp(20px,4vw,36px);box-shadow:0 4px 14px rgba(99,70,58,.28)}
+.help h2{margin:0 0 4px;font-size:1.3rem}
+.help p{margin:0;font-weight:400;color:rgba(255,255,255,.88)}
+.help-actions{display:flex;flex-wrap:wrap;gap:14px}
+.help .btn{font-size:1.15rem;padding:10px 32px;text-align:center}
+.help .btn.r{background:#db8056;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.help .btn.w{background:#fff;color:var(--cha);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.help .btn.r:hover,.help .btn.w:hover{box-shadow:0 8px 20px rgba(0,0,0,.38)}
+@media (max-width:560px){
+  .help{flex-direction:column;align-items:flex-start}
+}
+
+/* Cart drawer + checkout e color/size lekha */
+.var-label{display:block;margin:0 0 2px;font-family:"Noto Sans Bengali",sans-serif;font-size:.85rem;color:var(--muted)}
+
+/* ===== Animation (slide / fade). Reduced-motion on thakle kichui cholbe na ===== */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes slideRight{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes menuDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+  /* Hero: lekha ekta ekta kore upore uthe, chhobi daan dik theke slide kore ashe, tarpor halka dolte thake */
+  .hero > div:first-child > *{animation:rise .7s ease backwards}
+  .hero > div:first-child > :nth-child(2){animation-delay:.12s}
+  .hero > div:first-child > :nth-child(3){animation-delay:.24s}
+
+  /* Hero headline: prottek lekha .6s e animation hoye ashe, 3s thake, .6s e soreyr jay. 3 ta mile 12s er cycle */
+  @keyframes heroPhrase{
+    0%{opacity:0;transform:translateY(24px)}
+    5%{opacity:1;transform:none}
+    30%{opacity:1;transform:none}
+    33.33%{opacity:0;transform:translateY(-18px)}
+    100%{opacity:0;transform:translateY(-18px)}
+  }
+  .hero-rot > span{visibility:visible;animation:heroPhrase 12s ease infinite backwards}
+  .hero-rot > span:nth-child(2){animation-delay:4s}
+  .hero-rot > span:nth-child(3){animation-delay:8s}
+  .kids{animation:slideRight .9s ease .1s backwards}
+  .kids img{animation:floaty 6s ease-in-out 1.2s infinite}
+
+  /* Scroll reveal (motion.js class dey) */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0s)}
+  .reveal.in{opacity:1;transform:none}
+  .stagger:not(.in) > *{opacity:0}
+  .stagger.in > *{animation:rise .55s ease backwards;animation-delay:calc(var(--i,0) * .09s)}
+
+  /* Card: JS diye render hole (shop filter, home) prottekbar uthe ashe */
+  .card{animation:rise .5s ease backwards}
+  .grid .card:nth-child(2){animation-delay:.05s}
+  .grid .card:nth-child(3){animation-delay:.1s}
+  .grid .card:nth-child(4){animation-delay:.15s}
+  .grid .card:nth-child(n+5){animation-delay:.2s}
+  .card .thumb img{transition:transform .45s ease}
+  .card:hover .thumb img{transform:scale(1.07)}
+
+  .more-menu:not([hidden]){animation:menuDown .18s ease}
+
+  /* Cart e kichu add hole icon ekbar bounce kore */
+  .bump{animation:bump .35s ease}
+}
+
+/* 404 page */
+.nf{max-width:560px;margin:0 auto;padding:80px clamp(16px,5vw,72px) 100px;text-align:center}
+.nf-big{font-size:4.5rem;margin-bottom:8px}
+.nf h1{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.3;margin:0 0 10px;letter-spacing:normal;color:var(--ink)}
+.nf p{margin:0 0 24px;color:var(--muted);font-weight:400}
+.nf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+
+/* ===== Header on tablet / phone ===== */
+@media (max-width:960px){
+  .top-bar{grid-template-columns:auto 1fr;grid-template-areas:"logo actions" "search search";gap:8px 12px;padding-top:6px;padding-bottom:10px}
+  .logo{grid-area:logo}
+  .top-actions{grid-area:actions;justify-self:end}
+  .site-search{grid-area:search}
+  .links{justify-content:flex-start}
+  .links a{padding:12px 14px}
+}
+@media (max-width:640px){
+  .logo img{height:auto;max-height:48px;max-width:150px}
+  .top-actions{gap:0}
+  .ta{min-width:0;padding:6px}
+  .ta span:not(.ta-badge){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .ta svg{width:25px;height:25px}
+  .ta-badge{right:0}
+  .more-menu{right:-4px}
+}
+
+/* ===== Wishlist heart on product cards ===== */
+.card .thumb-link,.card .thumb{position:relative}
+.wish-btn{position:absolute;top:10px;right:10px;z-index:3;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--cha);box-shadow:0 2px 8px rgba(99,70,58,.25);cursor:pointer;transition:transform .2s,color .2s}
+.wish-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.wish-btn:hover{transform:scale(1.1);color:var(--green-d)}
+.wish-btn[aria-pressed="true"]{color:var(--red)}
+.wish-btn[aria-pressed="true"] svg{fill:currentColor}
+.wish-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.card{position:relative}
+
+/* ===== Wishlist / Sign In pages ===== */
+.page-head{padding:48px var(--pad-x) 20px;text-align:center}
+.page-head h1{font-size:clamp(2rem,5vw,3rem);margin-bottom:8px}
+.page-head p{margin:0 auto;color:var(--muted);font-size:1.1rem;max-width:34em}
+.wl{padding:10px var(--pad-x) 70px}
+.wl .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.wl-empty{text-align:center;padding:30px 0}
+.wl-empty[hidden]{display:none}
+.wl-empty p{color:var(--muted);margin:0 0 18px;font-size:1.1rem}
+.auth{max-width:440px;margin:0 auto;padding:10px clamp(16px,5vw,32px) 80px}
+.auth-card{background:#fff;border-radius:16px;padding:26px;box-shadow:0 4px 14px rgba(99,70,58,.18)}
+.auth label{display:block;margin:0 0 14px;font-weight:600;color:var(--ink)}
+.auth input{display:block;width:100%;margin-top:6px;padding:12px 14px;font:500 1rem "Baloo Bhai 2",system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid rgba(0,0,0,.12);border-radius:10px;outline:0}
+.auth input:focus{border-color:var(--green)}
+.auth .btn{width:100%;margin-top:6px;background:var(--green);color:#fff;box-shadow:0 4px 14px rgba(99,70,58,.18);text-align:center}
+.auth .btn:hover{background:var(--green-d)}
+.auth .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.auth-note{margin:14px 0 0;font-size:.92rem;color:var(--muted)}
+.auth-ok{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#eef6c8;color:var(--ink)}
+.auth-ok[hidden]{display:none}
+
+/* ===== Scroll-to-top button (daan pash, niche) — scroll er sathe ring puron hoy ===== */
+.to-top{
+  position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:35;
+  width:58px;height:58px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;
+  display:grid;place-items:center;-webkit-tap-highlight-color:transparent;
+  opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s;
+}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.to-top .ring-track{fill:none;stroke:rgba(219,128,86,.25);stroke-width:3}
+.to-top .ring-fill{fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round}
+.to-top .core{
+  position:relative;width:44px;height:44px;border-radius:50%;background:var(--green);color:#fff;
+  display:grid;place-items:center;box-shadow:0 4px 14px rgba(99,70,58,.28);transition:background .2s,transform .2s,box-shadow .2s;
+}
+.to-top .core svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.to-top:hover .core{background:var(--green-d);transform:scale(1.06);box-shadow:0 8px 20px rgba(99,70,58,.38)}
+.to-top:active .core{transform:scale(.94)}
+.to-top:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+@media (max-width:640px){.to-top{width:52px;height:52px;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}.to-top .core{width:40px;height:40px}}
+@media (prefers-reduced-motion:reduce){.to-top{transition:none}}
+
+/* ===== Account: Sign In / Sign Up / Account page ===== */
+.auth textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;font:500 1rem "Baloo Bhai 2",system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid rgba(0,0,0,.12);border-radius:10px;outline:0;resize:vertical}
+.auth textarea:focus{border-color:var(--green)}
+.auth label small{font-weight:400;color:var(--muted)}
+.auth input.code{text-align:center;font-size:1.5rem;letter-spacing:.35em;font-weight:700}
+.auth [hidden]{display:none!important}
+.auth-err{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#fde6df;color:#8a2e12}
+.auth-note.center{text-align:center}
+.auth-sent{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#eef6c8;color:var(--ink)}
+.auth-link{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--green);cursor:pointer;text-decoration:underline}
+.auth-link:hover{color:var(--green-d)}
+.auth form .auth-link{display:block;margin:14px auto 0}
+.g-wrap{display:flex;justify-content:center;min-height:0}
+.auth-or{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted)}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:rgba(0,0,0,.14)}
+.ts{margin:0 0 12px;display:flex;justify-content:center}
+.auth.wide{max-width:760px}
+.acct-top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.acct-top h2{margin:0 0 4px;font-size:1.5rem}
+.acct-top p{margin:0}
+.acct .muted,.auth .muted{color:var(--muted)}
+.acct .btn.ghost{width:auto;margin:0;padding:10px 18px;background:#fff;color:var(--green);border:2px solid var(--green);box-shadow:none}
+.acct .btn.ghost:hover{background:var(--green);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stats div{background:#fff;border-radius:14px;padding:14px 8px;text-align:center;box-shadow:0 4px 14px rgba(99,70,58,.14)}
+.stats b{display:block;font-size:1.9rem;line-height:1.1;color:var(--ink)}
+.stats span{font-size:.9rem;color:var(--muted)}
+.stats .ok b{color:#5a8a1f}.stats .bad b{color:#c0492b}.stats .run b{color:var(--green)}
+.acct h3{margin:0 0 12px}
+.olist{display:grid;gap:10px}
+.ord{border:2px solid rgba(0,0,0,.08);border-radius:12px;padding:12px 14px}
+.ord-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.ord-id{font-weight:700}
+.ord small{color:var(--muted)}
+.ord ul{margin:8px 0 6px;padding-left:18px;font-size:.95rem}
+.ord-total{font-weight:700}
+.chip{display:inline-block;padding:3px 12px;border-radius:99px;font-size:.88rem;font-weight:700;background:#fbe9d9;color:#9a5a2e}
+.chip.received{background:#e5f2cf;color:#44700f}
+.chip.cancelled{background:#fde1da;color:#a73d22}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.acct-top{flex-direction:column}}
+
+/* review er niche dokaner uttor */
+.rv-reply{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--orange);background:rgba(124,92,78,.07);border-radius:0 8px 8px 0;font-family:"Noto Sans Bengali",sans-serif;font-size:.95rem;line-height:1.65;color:var(--ink);text-align:left}
+.rv-reply strong{display:block;font-size:.85rem}
+
+
+/* ===== Header patla (computer e) ===== */
+@media (min-width:961px){
+  .top-bar{padding-top:3px;padding-bottom:3px}
+  .logo img{height:50px}
+  .ta{padding-top:3px;padding-bottom:3px;gap:1px}
+  .ta svg{width:23px;height:23px}
+  .ss-input{padding-top:6px;padding-bottom:6px}
+  .ss-btn{width:34px;height:34px}
+  .links a{padding-top:8px;padding-bottom:8px}
+}

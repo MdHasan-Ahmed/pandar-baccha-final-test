@@ -1,0 +1,55 @@
+<div class="top-bar">
+    <a class="logo" href="index.html#home"><img src="images/pandar baccha logo horizontal.png" alt="{{name}} logo"></a>
+
+    <form class="site-search" id="siteSearch" role="search" action="shop.html" method="get" autocomplete="off">
+      <input class="ss-input" id="navSearch" type="search" name="q" placeholder="Search products..." aria-label="Search products">
+      <button class="ss-btn" type="submit" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      </button>
+    </form>
+
+    <div class="top-actions">
+      <a class="ta" href="track.html" data-page="track.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><path d="M9.2 10l2 2 3.6-3.8"/></svg>
+        <span>Track Order</span>
+      </a>
+      <a class="ta" href="signin.html" data-page="signin.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg>
+        <span>Sign In</span>
+      </a>
+      <a class="ta" href="wishlist.html" data-page="wishlist.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg>
+        <span>Wishlist</span>
+        <b class="ta-badge" id="wishCount" hidden>0</b>
+      </a>
+      <button class="ta" id="navCart" type="button" aria-label="Open cart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.2 11h11l2-8H6.5"/></svg>
+        <span>Cart</span>
+        <b class="ta-badge" id="cartCount" hidden>0</b>
+      </button>
+      <div class="more">
+        <button class="ta more-btn" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg>
+          <span>More</span>
+        </button>
+        <ul class="more-menu" id="moreMenu" hidden>
+          <li><a href="about.html" data-page="about.html">About</a></li>
+          <li><a href="faq.html" data-page="faq.html">FAQ</a></li>
+          <li><a href="contact.html" data-page="contact.html">Contact Us</a></li>
+          <li><a href="privacy.html" data-page="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html" data-page="terms.html">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <nav class="cat-nav" aria-label="Main menu">
+    <ul class="links">
+      <li><a href="index.html#home">Home</a></li>
+      <li><a href="shop.html">Shop All</a></li>
+      <li><a href="shop.html?cat=toys">Toys</a></li>
+      <li><a href="shop.html?cat=clothing">Clothing</a></li>
+      <li><a href="shop.html?cat=accessories">Accessories</a></li>
+      <li><a href="shop.html?cat=combo">Combo Offer</a></li>
+    </ul>
+  </nav>

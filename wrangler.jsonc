@@ -1,0 +1,11 @@
+{
+  "name": "pandarbaccha",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/p/*", "/product", "/product.html"]
+  }
+}

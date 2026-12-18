@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<script>
+// Notun product er p/ID.html page nai, tai product.html e pathai
+(function () { var m = location.pathname.match(/^(.*\/)p\/(\d+)\.html$/); if (m) location.replace(m[1] + "product.html?id=" + m[2]); })();
+</script>
+<meta charset="utf-8">
+<base href="{{site_url}}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>পাতাটি পাওয়া যায়নি – {{name}}</title>
+<link rel="icon" type="image/png" href="images/pandar fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhai+2:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="frame">
+
+  {{nav}}
+
+  <main class="nf">
+    <div class="nf-big" aria-hidden="true">🧸</div>
+    <h1 class="bn">পাতাটি খুঁজে পাওয়া যায়নি</h1>
+    <p class="bn">লিংকটি ভুল হতে পারে, অথবা পাতাটি সরিয়ে ফেলা হয়েছে।</p>
+    <div class="nf-actions">
+      <a class="btn g" href="shop.html">Shop All</a>
+      <a class="btn r" href="index.html#home">Home</a>
+    </div>
+  </main>
+
+  {{footer}}
+</div>
+<script src="nav.js"></script>
+</body>
+</html>

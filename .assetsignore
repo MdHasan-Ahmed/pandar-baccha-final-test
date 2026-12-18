@@ -1,0 +1,17 @@
+apps-script
+tools
+src
+partials
+build-products.js
+products.js.bak
+ACCOUNT-SETUP.txt
+new-product.txt
+new product add korle ai kaj korte hobe.txt
+wrangler.jsonc
+.assetsignore
+*.zip
+all source file
+.git
+.wrangler
+node_modules
+worker.js

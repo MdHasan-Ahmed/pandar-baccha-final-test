@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pandar Baccha">
+<meta property="og:title" content="FAQ – pandar Baccha">
+<meta property="og:description" content="অর্ডার, ডেলিভারি, পেমেন্ট ও রিটার্ন নিয়ে সাধারণ প্রশ্নের উত্তর।">
+<meta property="og:image" content="{{site_url}}images/share-default.jpg">
+<meta property="og:url" content="{{site_url}}faq.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FAQ – pandar Baccha</title>
+<meta name="description" content="অর্ডার, ডেলিভারি, পেমেন্ট ও রিটার্ন নিয়ে সাধারণ প্রশ্নের উত্তর।">
+<link rel="icon" type="image/png" href="images/pandar fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhai+2:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="faq.css">
+</head>
+<body>
+<div class="frame">
+
+  {{nav}}
+
+  <header class="faq-head">
+    <h1 class="bn">কিছু জানতে চান? <em>উত্তর এখানেই</em></h1>
+    <p class="bn">অর্ডার, ডেলিভারি, পেমেন্ট ও রিটার্ন নিয়ে সবচেয়ে বেশি জিজ্ঞাসিত প্রশ্নগুলো।</p>
+    <label class="faq-search">
+      <span class="sr">প্রশ্ন খুঁজুন</span>
+      <input id="faqSearch" type="search" placeholder="প্রশ্ন খুঁজুন, যেমন: ডেলিভারি" autocomplete="off">
+    </label>
+  </header>
+
+  <main class="faq">
+    <div class="faq-cats" id="faqCats" role="group" aria-label="Topic">
+      <button class="cat" data-cat="all" aria-pressed="true">All</button>
+      <button class="cat" data-cat="orders" aria-pressed="false">Orders</button>
+      <button class="cat" data-cat="delivery" aria-pressed="false">Delivery</button>
+      <button class="cat" data-cat="payment" aria-pressed="false">Payment</button>
+      <button class="cat" data-cat="returns" aria-pressed="false">Returns</button>
+      <button class="cat" data-cat="products" aria-pressed="false">Products</button>
+    </div>
+
+    <div class="faq-list" id="faqList">
+
+      <details class="q" data-keywords="order কার্ট cart অর্ডার" data-cat="orders">
+        <summary><span class="bn">কীভাবে অর্ডার করব?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">Shop All পেজ থেকে পছন্দের পণ্যটি কার্টে যোগ করুন। এরপর নাম, ঠিকানা ও ফোন নম্বর দিয়ে অর্ডার নিশ্চিত করুন। আমরা ফোনে কনফার্ম করব।</p>
+      </details>
+
+      <details class="q" data-keywords="cancel change বাতিল বদল অর্ডার" data-cat="orders">
+        <summary><span class="bn">অর্ডারের পর কি বদলানো বা বাতিল করা যায়?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">পণ্য পাঠানোর আগে জানালে অর্ডার বদলানো বা বাতিল করা যায়। ফোন বা ইমেইলে অর্ডার নম্বর জানিয়ে যোগাযোগ করুন।</p>
+      </details>
+
+      <details class="q" data-keywords="delivery ডেলিভারি সময় কতদিন" data-cat="delivery">
+        <summary><span class="bn">ডেলিভারি পেতে কতদিন লাগে?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">ঢাকার ভিতরে ১–২ কর্মদিবস এবং ঢাকার বাইরে ৩–৫ কর্মদিবস। ঈদ বা বড় অফারের সময় একটু বেশি লাগতে পারে।</p>
+      </details>
+
+      <details class="q" data-keywords="delivery charge ডেলিভারি চার্জ খরচ" data-cat="delivery">
+        <summary><span class="bn">ডেলিভারি চার্জ কত?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">ঢাকার ভিতরে {{fee_dhaka_bn}} টাকা এবং ঢাকার বাইরে {{fee_out_bn}} টাকা। চেকআউটের সময় মোট খরচ দেখতে পাবেন।</p>
+      </details>
+
+      <details class="q" data-keywords="cod cash on delivery ক্যাশ অন ডেলিভারি" data-cat="payment">
+        <summary><span class="bn">ক্যাশ অন ডেলিভারি আছে কি?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">হ্যাঁ। পণ্য হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিতে পারবেন।</p>
+      </details>
+
+      <details class="q" data-keywords="bkash nagad বিকাশ নগদ payment পেমেন্ট trxid" data-cat="payment">
+        <summary><span class="bn">বিকাশ বা নগদে পেমেন্ট করা যাবে?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">হ্যাঁ। চেকআউটে বিকাশ বা নগদ বেছে নিলে আমাদের নম্বর ও মোট টাকা দেখাবে। অ্যাপ থেকে Send Money করে চেকআউটেই ট্রানজেকশন আইডি (TrxID) লিখে দিন। আমরা মিলিয়ে দেখে অর্ডার কনফার্ম করব।</p>
+      </details>
+
+      <details class="q" data-keywords="return refund exchange রিটার্ন ফেরত বদল" data-cat="returns">
+        <summary><span class="bn">পণ্য পছন্দ না হলে ফেরত বা বদল করা যাবে?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">পণ্য হাতে পাওয়ার ৭ দিনের মধ্যে অব্যবহৃত ও অক্ষত অবস্থায় ফেরত বা বদল করা যাবে। প্যাকেট ও ট্যাগ সঙ্গে রাখুন। পছন্দ না হওয়ায় ফেরত বা বদল করলে ডেলিভারি চার্জ গ্রাহককে বহন করতে হবে।</p>
+      </details>
+
+      <details class="q" data-keywords="damaged wrong ক্ষতিগ্রস্ত ভুল পণ্য" data-cat="returns">
+        <summary><span class="bn">ভুল বা ক্ষতিগ্রস্ত পণ্য পেলে কী করব?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">পণ্যের ছবি তুলে ২৪ ঘণ্টার মধ্যে আমাদের ফোন বা ইমেইলে পাঠান। আমরা বিনা খরচে বদলে দেব।</p>
+      </details>
+
+      <details class="q" data-keywords="toy safe নিরাপদ খেলনা" data-cat="products">
+        <summary><span class="bn">খেলনাগুলো কি শিশুদের জন্য নিরাপদ?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">আমরা শিশুদের জন্য উপযোগী উপকরণের খেলনা বেছে নিই। প্রতিটি পণ্যের পাতায় বয়সসীমা দেওয়া আছে। ছোট শিশুদের খেলার সময় বড়দের নজরে রাখুন।</p>
+      </details>
+
+      <details class="q" data-keywords="size সাইজ পোশাক" data-cat="products">
+        <summary><span class="bn">পোশাকের সাইজ কীভাবে বুঝব?</span><i class="pm" aria-hidden="true"></i></summary>
+        <p class="a bn">প্রতিটি পোশাকের পাতায় বয়স অনুযায়ী সাইজ চার্ট আছে। সন্দেহ থাকলে সোনামণির বুক ও উচ্চতা জানিয়ে আমাদের ফোন করুন, আমরা সাইজ বেছে দেব।</p>
+      </details>
+
+    </div>
+
+    <div class="faq-empty" id="faqEmpty" hidden>
+      <p class="bn">এই নামে কোনো প্রশ্ন পাওয়া যায়নি।</p>
+      <button class="btn g" id="faqReset" type="button">Show all questions</button>
+    </div>
+
+    <section class="help" id="help" aria-labelledby="helpTitle">
+      <div>
+        <h2 class="bn" id="helpTitle">উত্তর খুঁজে পাননি?</h2>
+        <p class="bn">সরাসরি আমাদের জানান। আমরা সাধারণত কয়েক ঘণ্টার মধ্যেই উত্তর দিই।</p>
+      </div>
+      <div class="help-actions">
+        <a class="btn r" href="tel:{{phone_tel}}">Call us</a>
+        <a class="btn w" href="contact.html">Send message</a>
+      </div>
+    </section>
+  </main>
+
+  {{footer}}
+</div>
+<script src="config.js"></script>
+<script src="nav.js"></script>
+<script src="products.js"></script>
+<script src="cart-core.js"></script>
+<script src="cart.js"></script>
+<script src="faq.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pandar Baccha">
+<meta property="og:title" content="Contact Us – pandar Baccha">
+<meta property="og:description" content="অর্ডার বা যেকোনো প্রশ্নে আমাদের সাথে যোগাযোগ করুন।">
+<meta property="og:image" content="{{site_url}}images/share-default.jpg">
+<meta property="og:url" content="{{site_url}}contact.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact Us – pandar Baccha</title>
+<meta name="description" content="অর্ডার বা যেকোনো প্রশ্নে আমাদের সাথে যোগাযোগ করুন।">
+<link rel="icon" type="image/png" href="images/pandar fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhai+2:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="contact.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+<div class="frame">
+
+  {{nav}}
+
+  <header class="contact-head">
+    <h1>কথা বলতে চান? <em>আমরা শুনছি</em></h1>
+    <p>অর্ডার, ডেলিভারি বা যেকোনো প্রশ্নে ফোন করুন, ইমেইল করুন, অথবা নিচের ফর্মে লিখে পাঠান।</p>
+  </header>
+
+  <main class="contact">
+
+    <ul class="ways">
+      <li>
+        <a class="way" href="tel:{{phone_tel}}">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span>
+          <span><strong>ফোন করুন</strong><span class="v">{{phone}}</span></span>
+        </a>
+      </li>
+      <li>
+        <a class="way" href="mailto:{{email}}">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+          <span><strong>ইমেইল করুন</strong><span class="v">{{email}}</span></span>
+        </a>
+      </li>
+      <li>
+        <div class="way">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span><strong>সময়</strong><span class="v">{{hours}}</span></span>
+        </div>
+      </li>
+    </ul>
+
+    <section class="form-card" aria-labelledby="formTitle">
+      <h2 id="formTitle">বার্তা পাঠান</h2>
+      <p class="sub">আমরা সাধারণত কয়েক ঘণ্টার মধ্যেই উত্তর দিই।</p>
+      <form id="contactForm" novalidate>
+                <div class="hp" aria-hidden="true">
+          <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <label class="field"><span>আপনার নাম</span>
+          <input name="name" type="text" autocomplete="name" required>
+        </label>
+        <label class="field"><span>ফোন নম্বর</span>
+          <input name="phone" type="tel" autocomplete="tel" inputmode="tel" required>
+        </label>
+        <label class="field"><span>আপনার বার্তা</span>
+          <textarea name="message" required></textarea>
+        </label>
+                <div class="cf-turnstile" data-sitekey="{{turnstile_key}}"></div>
+        <button class="btn g" type="submit">Send message</button>
+        <p class="note" id="formNote" role="status" aria-live="polite" hidden></p>
+      </form>
+    </section>
+
+    <div class="hours">
+      <h3>অর্ডার নিয়ে তাড়া আছে?</h3>
+      <p>সরাসরি ফোন করুন, দ্রুত সাহায্য পাবেন।</p>
+      <a class="btn g" href="tel:{{phone_tel}}">Call now</a>
+    </div>
+
+  </main>
+
+  {{footer}}
+</div>
+<script src="config.js"></script>
+<script src="nav.js"></script>
+<script src="products.js"></script>
+<script src="cart-core.js"></script>
+<script src="cart.js"></script>
+<script src="contact.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>
