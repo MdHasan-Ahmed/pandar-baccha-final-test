@@ -201,3 +201,74 @@
 .of-mini.is-soon:hover{transform:none;box-shadow:0 4px 14px rgba(99,70,58,.18)}
 .of-mini.is-soon:hover .m-img img{transform:none}
 .of-ctl[hidden]{display:none}
+
+
+/* ================= COMPACT: pura Offer Zone ek screen e (~80%) ================= */
+/* heading choto + ek line e */
+.of-sec.home-sec{padding-top:16px;padding-bottom:18px}
+.of-sec .sec-head{margin-bottom:12px;max-width:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px}
+.of-sec .of-live{margin:0;padding:2px 12px 2px 9px;font-size:.78rem}
+.of-sec .sec-head h2{font-size:clamp(1.15rem,2vw,1.55rem);line-height:1.25}
+.of-sec .sec-head h2 em{display:inline;margin-left:.35em}
+.of-sec .sec-head p{flex:0 0 100%;margin:0 auto;font-size:.88rem}
+
+/* zone er height = screen er ~80% (heading bad diye) */
+.of-zone{min-height:clamp(470px,calc(80vh - 132px),760px);gap:clamp(10px,1.2vw,16px);grid-template-rows:repeat(3,minmax(0,1fr))}
+.of-zone.s2,.of-zone.s3,.of-zone.s4{grid-template-rows:repeat(2,minmax(0,1fr))}
+.of-zone.s0,.of-zone.s1{min-height:0}
+
+/* boro card: chhobi baki jayga nay, info compact */
+.of-stage{min-height:0}
+.of-slide{height:100%}
+.of-media{flex:1 1 0;min-height:110px;aspect-ratio:auto}
+.of-flag{top:8px;font-size:.8rem;padding:2px 12px 2px 10px}
+.of-off{width:54px;height:54px;left:10px;bottom:10px}
+.of-off b{font-size:.95rem}.of-off small{font-size:.65rem}
+.of-body{flex:0 0 auto;gap:5px;padding:10px 16px 8px}
+.of-title{font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.25}
+.of-msg{padding:3px 10px;font-size:.88rem;line-height:1.4}
+.of-perks{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.82rem;line-height:1.35}
+.of-perks li{padding-left:20px}
+.of-perks li::before{width:15px;height:15px;font-size:.62rem;line-height:15px;margin-top:1px}
+.of-price span{font-size:1.4rem}.of-price s{font-size:.95rem}.of-price em{font-size:.74rem;padding:0 9px}
+.of-count{font-size:.8rem;gap:6px}
+.of-count .t span{min-width:38px;font-size:.9rem;padding:2px 5px 1px}
+.of-count .t small{font-size:.55rem}
+.of-stock{font-size:.76rem;max-width:260px}
+.of-stock i{height:5px;margin-top:2px}
+.of-body .actions{padding-top:2px;gap:8px}
+.of-body .actions .btn{font-size:.9rem;padding:6px 16px}
+.of-ctl{padding:5px 16px 8px}
+.of-arrows button{width:30px;height:30px}
+
+/* choto card: chhobi bame, daane nam + dam + timer + Add to cart / Buy now */
+.of-mini .m-img{display:grid;place-items:center;flex:0 0 40%;min-height:0;padding:0;border:0;cursor:pointer;font-size:2.4rem}
+.of-mini.is-soon .m-img{cursor:default}
+.of-mini .m-info{gap:2px;padding:7px 12px;justify-content:center}
+.of-mini .m-name{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:700 .95rem/1.25 "Baloo 2","Noto Sans Bengali",sans-serif;color:var(--ink)}
+.of-mini .m-name:hover{color:var(--green-d)}
+.of-mini.is-soon .m-name{cursor:default}
+.of-mini .m-msg{display:none}
+.of-mini .m-price{font-size:1.05rem;line-height:1.2}
+.of-mini .m-timer{display:block;font:700 .78rem "Baloo 2","Noto Sans Bengali",sans-serif;letter-spacing:.02em;color:var(--cha2)}
+.of-mini .m-timer::before{content:"⏰ "}
+.of-mini .actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;width:auto}
+.of-mini .actions .btn{width:auto;font-size:.76rem;line-height:1.2;padding:5px 9px;border-radius:5px;box-shadow:none;white-space:nowrap}
+.of-mini .actions .btn.r{font-size:.76rem;padding:5px 9px}
+.of-mini .m-go{display:none}
+.of-mini:hover{transform:none}
+
+@media (min-height:880px){.of-mini .m-msg{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+
+/* tablet / mobile: ekhane scroll hobe (7 ta card ek screen e dhore na), tobe compact thakbe */
+@media (max-width:900px){
+  .of-zone,.of-zone.s1,.of-zone.s2,.of-zone.s3,.of-zone.s4{min-height:0;grid-template-rows:auto}
+  .of-media{flex:none;aspect-ratio:1 / .62;min-height:0}
+  .of-mini{min-height:150px}
+}
+@media (max-width:560px){
+  .of-sec .sec-head h2 em{display:block;margin:0}
+  .of-media{aspect-ratio:1 / .7}
+  .of-mini .m-img{flex-basis:38%}
+  .of-mini .m-msg{display:none}
+}

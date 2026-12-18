@@ -149,22 +149,29 @@
   }
   function miniHTML(o, idx) {
     const p = o.p, im = img(p), pc = off(p);
-    const inner = `
-        <span class="m-img" style="--tint:${esc(p.tint || "#fbf5d7")}">
-          ${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
-          ${!o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}
-          ${o.soon ? "" : `<span class="m-go">দেখুন →</span>`}
-        </span>
+    const pic = `${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
+          ${!o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}`;
+    const tint = `--tint:${esc(p.tint || "#fbf5d7")}`;
+    // Coming Soon card: click hoy na, button o nai
+    if (o.soon) return `<div class="of-mini is-soon" role="group" aria-label="${esc(o.title)} শীঘ্রই আসছে">
+        <span class="m-img" style="${tint}">${pic}</span>
         <span class="m-info bn">
           <span class="m-name">${esc(o.title)}</span>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
-          ${o.soon ? "" : `<span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>`}
         </span>
-        ${o.soon ? `<span class="m-soon"><b>⏳ Coming Soon</b>${o.start ? `<span class="of-cmp" data-t="${o.start}" data-kind="start"></span>` : ""}</span>` : ""}`;
-    // chalu offer: click korle boro card e ashe. Coming Soon card: click hoy na
-    return o.soon
-      ? `<div class="of-mini is-soon" role="group" aria-label="${esc(o.title)} শীঘ্রই আসছে">${inner}</div>`
-      : `<button class="of-mini" type="button" data-go="${idx}" aria-label="${esc(o.title)} অফারটি বড় করে দেখুন">${inner}</button>`;
+        <span class="m-soon"><b>⏳ Coming Soon</b>${o.start ? `<span class="of-cmp" data-t="${o.start}" data-kind="start"></span>` : ""}</span>
+      </div>`;
+    // chalu offer: chhobi/nam e click korle boro card e ashe. Timer + Add to cart + Buy now prottek card e thake
+    return `<article class="of-mini">
+        <button class="m-img" type="button" data-go="${idx}" style="${tint}" aria-label="${esc(o.title)} অফারটি বড় করে দেখুন">${pic}</button>
+        <div class="m-info bn">
+          <button class="m-name" type="button" data-go="${idx}">${esc(o.title)}</button>
+          ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
+          <span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
+          ${o.end ? `<span class="of-cmp m-timer" data-t="${o.end}" data-kind="end"></span>` : ""}
+          ${actionsHTML(p)}
+        </div>
+      </article>`;
   }
   function allCardHTML(o, i) {
     const p = o.p, href = `p/${p.id}.html`;
@@ -273,7 +280,7 @@
   prevBtn.addEventListener("click", () => go(-1));
   nextBtn.addEventListener("click", () => go(1));
   barI.addEventListener("animationend", () => go(1));
-  smallsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) show(Number(b.dataset.go), 1); });
+  smallsEl.addEventListener("click", (e) => { if (e.target.closest(".actions")) return; const b = e.target.closest("[data-go]"); if (b) show(Number(b.dataset.go), 1); });
   moreBtn.addEventListener("click", () => {
     open = !open;
     allEl.hidden = !open;
