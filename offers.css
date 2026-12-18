@@ -285,3 +285,23 @@
   .of-body{padding:8px 14px 6px;gap:4px}
   .of-media{min-height:90px}
 }
+
+
+/* ===== LIVE badge: boro (bame) card er top e, title majhkhane thakbe ===== */
+.of-sec .sec-head{position:relative;min-height:2.2rem}
+.of-sec .of-live{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0}
+@media (max-width:900px){
+  .of-sec .sec-head{min-height:0}
+  .of-sec .of-live{position:static;transform:none;display:flex;width:max-content;margin:0 0 6px}
+}
+
+/* ===== choto card er button: border nai, shadow nai ===== */
+.of-mini .actions .btn,.of-mini .actions .btn:hover,.of-mini .actions .btn:active,
+.of-mini .actions .btn.g,.of-mini .actions .btn.g:hover,.of-mini .actions .btn.r,.of-mini .actions .btn.r:hover{border:0;outline:0;box-shadow:none}
+.of-mini .actions .btn.g{background:rgba(219,128,86,.14);color:var(--green)}
+.of-mini .actions .btn.g:hover{background:var(--green);color:#fff}
+.of-mini .actions .btn:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+
+/* ===== "কী খুঁজছেন?" heading: Offer Zone er title er moto font + color ===== */
+#categories .sec-head h2{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;color:var(--cha2);font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.15}
+#categories .sec-head h2 em{display:block;margin:2px 0 0;font-weight:400;color:var(--green);font-size:1rem;line-height:1.3}

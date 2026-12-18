@@ -23,7 +23,7 @@
   const zone = $("ofZone"), stage = $("ofStage"), smallsEl = $("ofSmalls"), bigEl = $("ofBig"), gate = $("ofGate");
   const barI = $("ofBarI"), counter = $("ofCount"), prevBtn = $("ofPrev"), nextBtn = $("ofNext");
   const moreBox = $("ofMoreBox"), moreBtn = $("ofMore"), allEl = $("ofAll"), ctl = $("ofCtl");
-  const liveEl = $("ofLive"), liveTxt = $("ofLiveTxt"), subEl = $("ofSub");
+  const liveEl = $("ofLive"), liveTxt = $("ofLiveTxt");
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   bigEl.style.setProperty("--ms", SLIDE_MS + "ms");
 
@@ -254,7 +254,6 @@
 
     liveEl.classList.toggle("soon", soonAll);
     liveTxt.textContent = soonAll ? "COMING SOON" : "LIVE অফার চলছে";
-    subEl.textContent = soonAll ? "নতুন ধামাকা অফার আসছে, প্রস্তুত থাকুন!" : "সীমিত সময় ও সীমিত স্টক! পছন্দের পণ্যটি এখনই বেছে নিন।";
     zone.inert = soonAll;
     gate.hidden = !soonAll;
     if (soonAll) gateHTML();
