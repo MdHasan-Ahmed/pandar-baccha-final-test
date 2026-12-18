@@ -17,9 +17,13 @@
   const FILL_WITH_COMING_SOON = true;
   const EMPTY_IDS = [1, 13, 12, 14, 7, 2, 3];          // Coming Soon card e kon product dekhabe (products.js er id)
   const EMPTY_MSG = "নতুন ধামাকা অফার শীঘ্রই আসছে!";
+  // Coming Soon card er timer ei somoy porjonto gone (Sheet e start somoy dewa offer er nijer somoy-i dekhabe). Format: "YYYY-MM-DDTHH:MM:SS+06:00". Faka ("") rakhle filler card e timer thakbe na
+  const COMING_SOON_DATE = "2027-01-01T00:00:00+06:00";
   // -------------------------------------------------------------------
 
   const $ = (id) => document.getElementById(id);
+  const SOON_AT = COMING_SOON_DATE ? Date.parse(COMING_SOON_DATE) : 0;
+  const soonAt = (o) => o.start || (SOON_AT > Date.now() ? SOON_AT : 0);   // offer er nijer start somoy, na thakle upor er COMING_SOON_DATE
   const zone = $("ofZone"), stage = $("ofStage"), smallsEl = $("ofSmalls"), bigEl = $("ofBig"), gate = $("ofGate");
   const barI = $("ofBarI"), counter = $("ofCount"), prevBtn = $("ofPrev"), nextBtn = $("ofNext");
   const moreBox = $("ofMoreBox"), moreBtn = $("ofMore"), allEl = $("ofAll"), ctl = $("ofCtl");
@@ -113,7 +117,7 @@
     const p = o.p, im = img(p), pc = off(p), href = `p/${p.id}.html`;
     // of-blur: chhobir-i blur kora copy, chhobi er pichone background hishebe thake (card er background dekha jay na)
     const pic = im ? `<img class="of-blur" src="${esc(im)}" alt="" aria-hidden="true" decoding="async"><img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`;
-    if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">⏳ শীঘ্রই আসছে</span></div>`;
+    if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">শীঘ্রই আসছে</span></div>`;
     return `<a class="of-media" href="${href}" aria-label="${esc(o.title)}" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}
         <span class="of-flag">${esc(o.flag)}</span>
         ${pc ? `<span class="of-off"><b>${bn(pc)}%</b><small>ছাড়</small></span>` : ""}
@@ -125,8 +129,8 @@
   }
   // card er upor transparent black overlay: "Coming Soon" + timer
   function soonHTML(o, small) {
-    return `<div class="of-soon${small ? " sm" : ""}"><span class="of-soon-ic" aria-hidden="true">⏳</span><strong class="bn">Coming Soon</strong>
-      ${o.start ? `${small ? "" : `<small class="bn">অফার শুরু হবে ${esc(when(o.start))}</small>`}${cd(o.start, "start", "", small ? "" : "big")}` : `<small class="bn">খুব শীঘ্রই আসছে, চোখ রাখুন!</small>`}
+    return `<div class="of-soon${small ? " sm" : ""}"><strong class="bn">Coming Soon</strong>
+      ${soonAt(o) ? `${small ? "" : `<small class="bn">অফার শুরু হবে ${esc(when(soonAt(o)))}</small>`}${cd(soonAt(o), "start", "", small ? "" : "big")}` : `<small class="bn">খুব শীঘ্রই আসছে, চোখ রাখুন!</small>`}
     </div>`;
   }
 
@@ -160,7 +164,7 @@
           <span class="m-name">${esc(o.title)}</span>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
         </span>
-        <span class="m-soon"><b>⏳ Coming Soon</b>${o.start ? `<span class="of-cmp" data-t="${o.start}" data-kind="start"></span>` : ""}</span>
+        <span class="m-soon"><b>Coming Soon</b>${soonAt(o) ? `<span class="of-cmp" data-t="${soonAt(o)}" data-kind="start"></span>` : ""}</span>
       </div>`;
     // chalu offer: chhobi/nam e click korle boro card e ashe. Timer + Add to cart + Buy now prottek card e thake
     return `<article class="of-mini">
@@ -197,7 +201,6 @@
     const starts = list.map((o) => o.start).filter((t) => t > Date.now());
     const first = starts.length ? Math.min.apply(null, starts) : 0;
     gate.innerHTML = `<div class="of-gate-in">
-      <span class="of-gate-ic" aria-hidden="true">🔥</span>
       <h3 class="bn">Coming Soon</h3>
       <p class="bn">${first ? `অফার জোন শুরু হবে ${esc(when(first))}` : "নতুন ধামাকা অফার শীঘ্রই আসছে!"}</p>
       ${first ? cd(first, "start", "", "four big") : ""}

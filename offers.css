@@ -333,3 +333,22 @@
   /* 3 ba 5 ta choto card hole shesh card ta khali jayga bhore dey, tahole daan dik e kona ta thik thake */
   .of-zone.s3 .of-mini:last-child,.of-zone.s5 .of-mini:last-child{grid-column:2 / -1}
 }
+
+
+/* ===== Boro card: blur background pura jayga jure (stretch hobe), card er background ar dekha jabe na ===== */
+.of-big .of-media .of-blur{object-fit:fill}
+
+/* ===== Choto card: button gulo card er ekdom niche ===== */
+.of-mini:not(.is-soon) .m-info{justify-content:flex-start;padding:10px 12px}
+.of-mini .actions{margin-top:auto;padding-top:4px}
+
+/* ===== COMING SOON lekha: boro + CAPITAL letter ===== */
+.m-soon{gap:6px}
+.m-soon b{font-size:clamp(1.35rem,2vw,1.9rem);line-height:1.1;letter-spacing:.07em;text-transform:uppercase}
+.m-soon .of-cmp{font-size:1.1rem}
+.of-soon strong{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:.07em;text-transform:uppercase}
+.of-soon.sm strong{font-size:clamp(1.5rem,2.4vw,2rem)}
+.of-gate h3{text-transform:uppercase}
+@media (max-width:560px){
+  .m-soon b{font-size:1.35rem}
+}
