@@ -11,7 +11,8 @@ const ZONES = [
     moreText: "সব অফার দেখুন", hideText: "অফার লুকান",
     emptyMsg: "নতুন ধামাকা অফার শীঘ্রই আসছে!",
     emptyIds: [1, 13, 12, 14, 7, 2, 3],                 // Coming Soon card e kon product dekhabe (products.js er id)
-    comingSoonDate: "2027-01-01T00:00:00+06:00"
+    comingSoonDate: "2027-01-01T00:00:00+06:00",
+    showEmpty: false                                     // data na ashle section lukiye thakbe
   },
   {
     sec: "combo-offer", p: "cb", action: "combos", key: "combos", cache: "combosCache1",
@@ -19,7 +20,8 @@ const ZONES = [
     moreText: "সব কম্বো দেখুন", hideText: "কম্বো লুকান",
     emptyMsg: "নতুন কম্বো অফার শীঘ্রই আসছে!",
     emptyIds: [12, 7, 2, 3, 1, 13, 14],
-    comingSoonDate: "2027-01-01T00:00:00+06:00"
+    comingSoonDate: "2027-01-01T00:00:00+06:00",
+    showEmpty: true                                      // Combos tab/deploy na thakleo Coming Soon card soho section dekhabe
   }
 ];
 
@@ -346,8 +348,10 @@ function initZone(CFG) {
   });
 
   // ---------- load from Google Sheet (60 sec cache) ----------
+  // Data na ashle (Apps Script e notun version deploy hoy ni, net nai, ba Sheet khali): CFG.showEmpty true hole Coming Soon card soho section dekhabe
+  function fallback() { if (CFG.showEmpty && !loaded) { raw = []; loaded = true; render(); } }
   function load() {
-    if (typeof SITE === "undefined" || !SITE.orderEndpoint) return;
+    if (typeof SITE === "undefined" || !SITE.orderEndpoint) { fallback(); return; }
     try {
       const c = JSON.parse(sessionStorage.getItem(CFG.cache) || "null");
       if (c && Date.now() - c.t < 60000 && Array.isArray(c.list)) { raw = c.list; loaded = true; render(); return; }
@@ -355,12 +359,12 @@ function initZone(CFG) {
     fetch(SITE.orderEndpoint + "?action=" + CFG.action)
       .then((r) => r.json())
       .then((d) => {
-        if (!d || !d.ok || !Array.isArray(d[CFG.key])) return;
+        if (!d || !d.ok || !Array.isArray(d[CFG.key])) { fallback(); return; }
         raw = d[CFG.key]; loaded = true;
         try { sessionStorage.setItem(CFG.cache, JSON.stringify({ t: Date.now(), list: raw })); } catch (e) {}
         render();
       })
-      .catch(() => {});
+      .catch(fallback);
   }
   document.addEventListener("stock:updated", () => { if (loaded) render(); });
   load();
