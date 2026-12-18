@@ -12,7 +12,7 @@ const SITE = {
     "bkash": "+880 1686307545",
     "nagad": "+880 1686307545"
   },
-  "orderEndpoint": "https://script.google.com/macros/s/AKfycbzxbRj7xOuRud24S6X_PKpDJVaeoArmrcafaJ5q8WOJ0qBIFWnm94v-ZwAkd3HZgF3R/exec",
+  "orderEndpoint": "https://script.google.com/macros/s/AKfycbzCD3YioNMybMMeEdRoFwTlsFloXtPQcTjSn9BJCfmQug9NkDFZcrmbRPI71wL8g-Hxhw/exec",
   "turnstileKey": "0x4AAAAAAGgzIAKkj3IYodG0",
   "googleClientId": "423971721211-3bvlg0tuve3sqf52i8lc1c082kjc4niq.apps.googleusercontent.com",
   "logo": "images/pandar baccha logo horizontal.png",
