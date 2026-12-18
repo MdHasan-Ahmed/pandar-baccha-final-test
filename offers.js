@@ -1,5 +1,6 @@
 // Offer Zone (home page). Data ashe Google Sheet er "Offers" tab theke (Apps Script: ?action=offers).
 // Product er chhobi/nam/dam ashe products.js theke (Offers tab e shudhu ProductID dite hoy).
+// Prottek offer er nijer state: "live" (chalu) ba "soon" (Coming Soon + timer). Sob offer "soon" hole pura section e Coming Soon dekhay.
 // config.js, products.js, cart-core.js, nav.js (wishBtn) er pore load korte hobe.
 (function () {
   if (typeof PRODUCTS === "undefined" || typeof Store === "undefined") return;
@@ -7,61 +8,75 @@
   if (!sec) return;
 
   // ---- Settings -----------------------------------------------------
-  const SLIDE_MS = 5500;          // boro card koto millisecond por por bodlabe (5500 = 5.5 sec)
+  const SLIDE_MS = 5500;          // boro card koto millisecond por por bodlabe
   const CHECKOUT_URL = "checkout.html";
   const MAX_MINI = 4;             // daane choto card koyta
   const DEFAULT_FLAG = "🔥 ধামাকা অফার";
+  // Sheet e ekta offer-o na thakle ei product gulo "Coming Soon" hishebe dekhabe. Na chaile: false (tahole section lukiye thakbe)
+  const SHOW_WHEN_EMPTY = true;
+  const EMPTY_IDS = [1, 13, 12, 14, 7];          // products.js er id
+  const EMPTY_MSG = "নতুন ধামাকা অফার শীঘ্রই আসছে!";
   // -------------------------------------------------------------------
 
-  const zone = document.getElementById("ofZone"), stage = document.getElementById("ofStage");
-  const smallsEl = document.getElementById("ofSmalls"), bigEl = document.getElementById("ofBig");
-  const barI = document.getElementById("ofBarI"), counter = document.getElementById("ofCount");
-  const prevBtn = document.getElementById("ofPrev"), nextBtn = document.getElementById("ofNext");
-  const moreBox = document.getElementById("ofMoreBox"), moreBtn = document.getElementById("ofMore");
-  const allEl = document.getElementById("ofAll"), ctl = document.getElementById("ofCtl"), emptyEl = document.getElementById("ofEmpty");
+  const $ = (id) => document.getElementById(id);
+  const zone = $("ofZone"), stage = $("ofStage"), smallsEl = $("ofSmalls"), bigEl = $("ofBig"), gate = $("ofGate");
+  const barI = $("ofBarI"), counter = $("ofCount"), prevBtn = $("ofPrev"), nextBtn = $("ofNext");
+  const moreBox = $("ofMoreBox"), moreBtn = $("ofMore"), allEl = $("ofAll"), ctl = $("ofCtl");
+  const liveEl = $("ofLive"), liveTxt = $("ofLiveTxt"), subEl = $("ofSub");
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  bigEl.style.setProperty("--ms", SLIDE_MS + "ms");
 
   const bn = (s) => String(s).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
   const money = (n) => "৳" + Number(n).toLocaleString("en-US");
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = (n) => bn(String(n).padStart(2, "0"));
+  // "২৫ ডিসেম্বর, রাত ১০:০০" (Bangladesh somoy)
+  const when = (ms) => {
+    const f = {}; new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", hourCycle: "h23", day: "numeric", month: "numeric", hour: "numeric", minute: "numeric" })
+      .formatToParts(new Date(ms)).forEach((x) => { f[x.type] = x.value; });
+    const h = Number(f.hour), h12 = h % 12 || 12;
+    const per = h < 4 ? "রাত" : h < 6 ? "ভোর" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকাল" : h < 20 ? "সন্ধ্যা" : "রাত";
+    const mon = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"][Number(f.month) - 1];
+    return `${bn(f.day)} ${mon}, ${per} ${bn(h12)}:${bn(f.minute.padStart(2, "0"))}`;
+  };
 
-  let raw = [];        // server theke asha offer
-  let list = [];       // product er sathe mila, ekhon dekhanor jonno
-  let cur = 0, open = false, loaded = false;   // loaded = server theke uttor esheche (offer na thakleo)
-  let tickT = null;
+  let raw = [], list = [], cur = 0, open = false, loaded = false, pending = false;
+  const allSoon = () => list.length > 0 && list.every((o) => o.soon);
 
   // ---------- data ----------
   function build() {
     const now = Date.now(), seen = {};
-    list = raw.map((o) => {
+    let src = raw;
+    if (!src.length && loaded && SHOW_WHEN_EMPTY) src = EMPTY_IDS.map((id) => ({ id, state: "soon", start: 0, end: 0, message: EMPTY_MSG }));
+    list = src.map((o) => {
       const p = Store.BY_ID[Number(o.id)];
       if (!p || seen[p.id]) return null;
-      if (o.end && o.end <= now) return null;       // somoy shesh
-      if (Store.isOut(p)) return null;               // stock shesh hole dekhabo na
+      if (o.end && o.end <= now) return null;                  // offer shesh
+      if (Store.isOut(p)) return null;                          // stock shesh
       seen[p.id] = true;
       return {
-        p, end: o.end || 0,
+        p, start: o.start || 0, end: o.end || 0,
+        soon: o.state === "soon" && !(o.start && o.start <= now),   // start somoy ese gele nijei live hoye jay
         title: o.title || p.name,
         message: o.message || "",
         perks: String(o.benefit || "").split(/\n+|\|/).map((x) => x.trim()).filter(Boolean),
         flag: o.badge || DEFAULT_FLAG
       };
     }).filter(Boolean);
+    list.sort((a, b) => Number(a.soon) - Number(b.soon));     // chalu offer age
   }
   const off = (p) => (p.old && p.old > p.price ? Math.round(((p.old - p.price) / p.old) * 100) : 0);
   const img = (p) => (p.images && p.images[0]) || p.img || "";
 
   // ---------- pieces ----------
-  function countdownHTML(end) {
-    if (!end) return "";
-    return `<div class="of-count" data-end="${end}"><span>⏰ অফার শেষ হতে বাকি</span><div class="t"></div></div>`;
-  }
-  function paintCount(el) {
-    const left = Math.max(0, Number(el.dataset.end) - Date.now());
-    const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec2 = s % 60;
-    const parts = d > 0 ? [[d, "দিন"], [h, "ঘণ্টা"], [m, "মিনিট"]] : [[h, "ঘণ্টা"], [m, "মিনিট"], [sec2, "সেকেন্ড"]];
-    el.classList.toggle("hot", d === 0 && h < 3);
+  const cd = (t, kind, label, cls) => t ? `<div class="of-count ${cls || ""}" data-t="${t}" data-kind="${kind}">${label ? `<span>${label}</span>` : ""}<div class="t"></div></div>` : "";
+  function paint(el) {
+    const left = Math.max(0, Number(el.dataset.t) - Date.now());
+    const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), c = s % 60;
+    if (el.classList.contains("of-cmp")) { el.textContent = (d ? bn(d) + " দিন " : "") + pad(h) + ":" + pad(m) + ":" + pad(c); return; }
+    const parts = el.classList.contains("four") || d > 0 ? [[d, "দিন"], [h, "ঘণ্টা"], [m, "মিনিট"], [c, "সেকেন্ড"]].filter((x, i) => el.classList.contains("four") || i < 3)
+      : [[h, "ঘণ্টা"], [m, "মিনিট"], [c, "সেকেন্ড"]];
+    el.classList.toggle("hot", el.dataset.kind === "end" && d === 0 && h < 3);
     el.querySelector(".t").innerHTML = parts.map(([v, l]) => `<span>${pad(v)}<small>${l}</small></span>`).join("");
   }
   function stockHTML(p) {
@@ -71,16 +86,16 @@
     return `<div class="of-stock">🔥 মাত্র ${bn(rem)} টি বাকি!<i><b style="width:${pct}%"></b></i></div>`;
   }
   function actionsHTML(p) {
-    const pick = Store.hasOptions(p);
     const href = `p/${p.id}.html`;
-    return pick
+    return Store.hasOptions(p)
       ? `<div class="actions"><a class="btn g" href="${href}">অপশন বেছে নিন</a></div>`
       : `<div class="actions"><button class="btn g add" type="button" data-id="${p.id}">Add to cart</button><button class="btn r buy" type="button" data-id="${p.id}">Buy now</button></div>`;
   }
   function mediaHTML(o) {
     const p = o.p, im = img(p), pc = off(p), href = `p/${p.id}.html`;
-    return `<a class="of-media" href="${href}" aria-label="${esc(o.title)}" style="--tint:${esc(p.tint || "#fbf5d7")}">
-        ${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
+    const pic = im ? `<img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`;
+    if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">⏳ শীঘ্রই আসছে</span></div>`;
+    return `<a class="of-media" href="${href}" aria-label="${esc(o.title)}" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}
         <span class="of-flag">${esc(o.flag)}</span>
         ${pc ? `<span class="of-off"><b>${bn(pc)}%</b><small>ছাড়</small></span>` : ""}
       </a>${window.wishBtn ? window.wishBtn(p.id) : ""}`;
@@ -89,17 +104,27 @@
     const save = off(p) ? p.old - p.price : 0;
     return `<div class="of-price"><span>${money(p.price)}</span>${p.old ? `<s>${money(p.old)}</s>` : ""}${save ? `<em>Save ${money(save)}</em>` : ""}</div>`;
   }
+  // card er upor transparent black overlay: "Coming Soon" + timer
+  function soonHTML(o, small) {
+    return `<div class="of-soon${small ? " sm" : ""}"><span class="of-soon-ic" aria-hidden="true">⏳</span><strong class="bn">Coming Soon</strong>
+      ${o.start ? `${small ? "" : `<small class="bn">অফার শুরু হবে ${esc(when(o.start))}</small>`}${cd(o.start, "start", "", small ? "" : "big")}` : `<small class="bn">খুব শীঘ্রই আসছে, চোখ রাখুন!</small>`}
+    </div>`;
+  }
 
   function slideHTML(o) {
     const p = o.p, href = `p/${p.id}.html`;
-    return `
-      ${mediaHTML(o)}
+    if (o.soon) return `${mediaHTML(o)}
+      <div class="of-body">
+        <h3 class="of-title bn">${esc(o.title)}</h3>
+        ${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}
+      </div>${soonHTML(o)}`;
+    return `${mediaHTML(o)}
       <div class="of-body">
         <h3 class="of-title bn"><a href="${href}">${esc(o.title)}</a></h3>
         ${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}
         ${o.perks.length ? `<ul class="of-perks bn">${o.perks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         ${priceHTML(p)}
-        ${countdownHTML(o.end)}
+        ${cd(o.end, "end", "⏰ অফার শেষ হতে বাকি")}
         ${stockHTML(p)}
         ${actionsHTML(p)}
       </div>`;
@@ -109,66 +134,79 @@
     return `<button class="of-mini" type="button" data-go="${idx}" aria-label="${esc(o.title)} অফারটি বড় করে দেখুন">
         <span class="m-img" style="--tint:${esc(p.tint || "#fbf5d7")}">
           ${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
-          ${pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}
-          <span class="m-go">দেখুন →</span>
+          ${!o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}
+          ${o.soon ? "" : `<span class="m-go">দেখুন →</span>`}
         </span>
         <span class="m-info bn">
           <span class="m-name">${esc(o.title)}</span>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
-          <span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
+          ${o.soon ? "" : `<span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>`}
         </span>
+        ${o.soon ? `<span class="m-soon"><b>⏳ Coming Soon</b>${o.start ? `<span class="of-cmp" data-t="${o.start}" data-kind="start"></span>` : ""}</span>` : ""}
       </button>`;
   }
   function allCardHTML(o, i) {
     const p = o.p, href = `p/${p.id}.html`;
+    if (o.soon) return `<article class="of-all-card" style="animation-delay:${Math.min(i, 8) * 0.05}s">
+      ${mediaHTML(o)}
+      <div class="of-body"><h3 class="of-title bn">${esc(o.title)}</h3>${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}</div>
+      ${soonHTML(o, true)}
+    </article>`;
     return `<article class="of-all-card" style="animation-delay:${Math.min(i, 8) * 0.05}s">
       ${mediaHTML(o)}
       <div class="of-body">
         <h3 class="of-title bn"><a href="${href}">${esc(o.title)}</a></h3>
         ${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}
         ${priceHTML(p)}
-        ${countdownHTML(o.end)}
+        ${cd(o.end, "end", "⏰ অফার শেষ হতে বাকি")}
         ${actionsHTML(p)}
       </div>
     </article>`;
+  }
+  // sob offer Coming Soon: pura section er majhe boro overlay
+  function gateHTML() {
+    const starts = list.map((o) => o.start).filter((t) => t > Date.now());
+    const first = starts.length ? Math.min.apply(null, starts) : 0;
+    gate.innerHTML = `<div class="of-gate-in">
+      <span class="of-gate-ic" aria-hidden="true">🔥</span>
+      <h3 class="bn">Coming Soon</h3>
+      <p class="bn">${first ? `অফার জোন শুরু হবে ${esc(when(first))}` : "নতুন ধামাকা অফার শীঘ্রই আসছে!"}</p>
+      ${first ? cd(first, "start", "", "four big") : ""}
+      <small class="bn">সময় হলেই অফার নিজে থেকে চালু হয়ে যাবে। এই পেজে চোখ রাখুন!</small>
+    </div>`;
   }
 
   // ---------- render ----------
   function paintSmalls() {
     const n = list.length, cnt = Math.min(MAX_MINI, n - 1);
-    zone.className = "of-zone s" + cnt;
+    zone.className = "of-zone s" + cnt + (allSoon() ? " all-soon" : "");
     let h = "";
     for (let k = 1; k <= cnt; k++) { const idx = (cur + k) % n; h += miniHTML(list[idx], idx); }
     smallsEl.innerHTML = h;
   }
   function restartBar() {
     barI.classList.remove("run");
-    if (list.length < 2 || reduce) return;
+    if (list.length < 2 || reduce || allSoon()) return;
     void barI.offsetWidth;
     barI.classList.add("run");
   }
   function show(i, dir, first) {
     const n = list.length;
     cur = (i + n) % n;
-    const o = list[cur];
     const old = stage.querySelector(".of-slide:not(.leave)");
     const el = document.createElement("div");
     el.className = "of-slide" + (first || reduce ? "" : " enter");
-    el.innerHTML = slideHTML(o);
+    el.innerHTML = slideHTML(list[cur]);
     stage.style.setProperty("--dx", (dir < 0 ? -48 : 48) + "px");
     stage.appendChild(el);
-    if (old) {
-      old.classList.add("leave");
-      old.setAttribute("aria-hidden", "true");
-      setTimeout(() => old.remove(), reduce ? 0 : 600);
-    }
+    if (old) { old.classList.add("leave"); old.setAttribute("aria-hidden", "true"); setTimeout(() => old.remove(), reduce ? 0 : 600); }
     if (!first && !reduce) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("enter")));
     counter.textContent = `${bn(cur + 1)} / ${bn(n)}`;
     paintSmalls();
     tick();
     restartBar();
   }
-  const go = (d) => { if (list.length > 1) show(cur + d, d); };
+  const go = (d) => { if (list.length > 1 && !allSoon()) show(cur + d, d); };
 
   function renderAll() {
     if (!open) return;
@@ -177,33 +215,34 @@
   }
   function render() {
     build();
-    stage.innerHTML = "";
-    if (!list.length) {
-      // offer nai: server theke uttor eshe thakle "kono offer nai" box dekhabo, na hole (load hoyni/fail) section lukiye rakhi
-      sec.hidden = !loaded;
-      sec.classList.add("of-empty-on");
-      zone.hidden = true; moreBox.hidden = true; allEl.hidden = true; emptyEl.hidden = false;
-      return;
-    }
+    if (!loaded || !list.length) { sec.hidden = true; stage.innerHTML = ""; return; }
     sec.hidden = false;
-    sec.classList.remove("of-empty-on");
-    zone.hidden = false; emptyEl.hidden = true; allEl.hidden = !open;
+    const soonAll = allSoon();
+    if (soonAll) open = false;
+    stage.innerHTML = "";
     if (cur >= list.length) cur = 0;
-    const multi = list.length > 1;
-    ctl.hidden = !multi;
-    moreBox.hidden = list.length <= 1 + MAX_MINI && !open;
+
+    liveEl.classList.toggle("soon", soonAll);
+    liveTxt.textContent = soonAll ? "COMING SOON" : "LIVE অফার চলছে";
+    subEl.textContent = soonAll ? "নতুন ধামাকা অফার আসছে, প্রস্তুত থাকুন!" : "সীমিত সময় ও সীমিত স্টক! পছন্দের পণ্যটি এখনই বেছে নিন।";
+    zone.inert = soonAll;
+    gate.hidden = !soonAll;
+    if (soonAll) gateHTML();
+
+    ctl.hidden = list.length < 2 || soonAll;
+    allEl.hidden = !open;
+    moreBox.hidden = soonAll || (list.length <= 1 + MAX_MINI && !open);
+    moreBtn.setAttribute("aria-expanded", String(open));
     moreBtn.firstChild.nodeValue = open ? "অফার লুকান " : `সব অফার দেখুন (${bn(list.length)}) `;
     show(cur, 1, true);
     renderAll();
   }
 
-  // ---------- countdown (1 sec por por) ----------
+  // ---------- countdown (1 sec por por). Somoy shesh/shuru hole abar render ----------
   function tick() {
-    let expired = false;
-    zone.parentNode.querySelectorAll(".of-count[data-end]").forEach((el) => {
-      if (Number(el.dataset.end) <= Date.now()) expired = true; else paintCount(el);
-    });
-    if (expired) { clearTimeout(tickT); setTimeout(render, 300); }
+    let flip = false;
+    sec.querySelectorAll("[data-t]").forEach((el) => { if (Number(el.dataset.t) <= Date.now()) flip = true; else paint(el); });
+    if (flip && !pending) { pending = true; setTimeout(() => { pending = false; render(); }, 400); }
   }
   setInterval(() => { if (!document.hidden && !sec.hidden) tick(); }, 1000);
 
@@ -211,10 +250,7 @@
   prevBtn.addEventListener("click", () => go(-1));
   nextBtn.addEventListener("click", () => go(1));
   barI.addEventListener("animationend", () => go(1));
-  smallsEl.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-go]");
-    if (b) show(Number(b.dataset.go), 1);
-  });
+  smallsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) show(Number(b.dataset.go), 1); });
   moreBtn.addEventListener("click", () => {
     open = !open;
     allEl.hidden = !open;
@@ -222,15 +258,12 @@
     moreBtn.firstChild.nodeValue = open ? "অফার লুকান " : `সব অফার দেখুন (${bn(list.length)}) `;
     if (open) { renderAll(); allEl.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); }
   });
-
-  // mouse/focus thakle auto slide thambe
   bigEl.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") bigEl.classList.add("hold"); });
   bigEl.addEventListener("pointerleave", () => bigEl.classList.remove("hold"));
   bigEl.addEventListener("focusin", () => bigEl.classList.add("hold"));
   bigEl.addEventListener("focusout", () => bigEl.classList.remove("hold"));
   document.addEventListener("visibilitychange", () => bigEl.classList.toggle("hold", document.hidden));
 
-  // phone e swipe
   let x0 = null, y0 = 0;
   stage.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   stage.addEventListener("touchend", (e) => {
@@ -239,10 +272,9 @@
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
   }, { passive: true });
 
-  // Add to cart / Buy now (boro card + "sob offer" grid duto tei)
   let toastT;
   function toast(msg) {
-    const t = document.getElementById("toast"); if (!t) return;
+    const t = $("toast"); if (!t) return;
     t.textContent = msg; t.classList.add("show");
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800);
   }
@@ -263,7 +295,7 @@
   function load() {
     if (typeof SITE === "undefined" || !SITE.orderEndpoint) return;
     try {
-      const c = JSON.parse(sessionStorage.getItem("offersCache") || "null");
+      const c = JSON.parse(sessionStorage.getItem("offersCache2") || "null");
       if (c && Date.now() - c.t < 60000 && Array.isArray(c.list)) { raw = c.list; loaded = true; render(); return; }
     } catch (e) {}
     fetch(SITE.orderEndpoint + "?action=offers")
@@ -271,11 +303,11 @@
       .then((d) => {
         if (!d || !d.ok || !Array.isArray(d.offers)) return;
         raw = d.offers; loaded = true;
-        try { sessionStorage.setItem("offersCache", JSON.stringify({ t: Date.now(), list: raw })); } catch (e) {}
+        try { sessionStorage.setItem("offersCache2", JSON.stringify({ t: Date.now(), list: raw })); } catch (e) {}
         render();
       })
       .catch(() => {});
   }
-  document.addEventListener("stock:updated", () => { if (raw.length) render(); });
+  document.addEventListener("stock:updated", () => { if (loaded) render(); });
   load();
 })();
