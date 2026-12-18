@@ -195,3 +195,9 @@
   .of-soon-ic{font-size:2rem}
 }
 @media (prefers-reduced-motion:reduce){.of-gate{backdrop-filter:none}}
+
+/* Coming Soon card: click hoy na */
+.of-mini.is-soon{cursor:default}
+.of-mini.is-soon:hover{transform:none;box-shadow:0 4px 14px rgba(99,70,58,.18)}
+.of-mini.is-soon:hover .m-img img{transform:none}
+.of-ctl[hidden]{display:none}

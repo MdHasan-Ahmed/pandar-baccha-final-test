@@ -12,9 +12,10 @@
   const CHECKOUT_URL = "checkout.html";
   const MAX_MINI = 4;             // daane choto card koyta
   const DEFAULT_FLAG = "🔥 ধামাকা অফার";
-  // Sheet e ekta offer-o na thakle ei product gulo "Coming Soon" hishebe dekhabe. Na chaile: false (tahole section lukiye thakbe)
-  const SHOW_WHEN_EMPTY = true;
-  const EMPTY_IDS = [1, 13, 12, 14, 7];          // products.js er id
+  // Layout shobsomoy same thake: 1 ta boro + 4 ta choto card. Chalu offer kom hole baki jayga "Coming Soon" card diye bhore dei.
+  // Na chaile: false (tahole shudhu Sheet er offer gulo-i dekhabe, offer na thakle section lukiye thakbe)
+  const FILL_WITH_COMING_SOON = true;
+  const EMPTY_IDS = [1, 13, 12, 14, 7];          // Coming Soon card e kon product dekhabe (products.js er id)
   const EMPTY_MSG = "নতুন ধামাকা অফার শীঘ্রই আসছে!";
   // -------------------------------------------------------------------
 
@@ -40,15 +41,16 @@
     return `${bn(f.day)} ${mon}, ${per} ${bn(h12)}:${bn(f.minute.padStart(2, "0"))}`;
   };
 
-  let raw = [], list = [], cur = 0, open = false, loaded = false, pending = false;
-  const allSoon = () => list.length > 0 && list.every((o) => o.soon);
+  let raw = [], list = [], items = [], cur = 0, open = false, loaded = false, pending = false;
+  // list = Sheet er asol offer. items = list + "Coming Soon" filler (sobshomoy 5 ta, jate layout na bodlay)
+  const allSoon = () => items.length > 0 && items.every((o) => o.soon);
+  // boro card e shudhu chalu offer ghure; chalu na thakle shob soon (tokhon pura section e Coming Soon)
+  const bigList = () => { const l = items.filter((o) => !o.soon); return l.length ? l : items; };
 
   // ---------- data ----------
   function build() {
     const now = Date.now(), seen = {};
-    let src = raw;
-    if (!src.length && loaded && SHOW_WHEN_EMPTY) src = EMPTY_IDS.map((id) => ({ id, state: "soon", start: 0, end: 0, message: EMPTY_MSG }));
-    list = src.map((o) => {
+    list = raw.map((o) => {
       const p = Store.BY_ID[Number(o.id)];
       if (!p || seen[p.id]) return null;
       if (o.end && o.end <= now) return null;                  // offer shesh
@@ -64,6 +66,22 @@
       };
     }).filter(Boolean);
     list.sort((a, b) => Number(a.soon) - Number(b.soon));     // chalu offer age
+    items = list.slice();
+    if (FILL_WITH_COMING_SOON && loaded) items = items.concat(fillers(1 + MAX_MINI - items.length, seen));
+  }
+  // baki jayga gulo bhorar jonno "Coming Soon" card (timer chhara)
+  function fillers(n, used) {
+    const out = [];
+    if (n <= 0) return out;
+    const pool = EMPTY_IDS.concat(PRODUCTS.filter((p) => p.old > p.price).map((p) => p.id), PRODUCTS.map((p) => p.id));
+    pool.forEach((id) => {
+      const p = Store.BY_ID[id];
+      if (out.length >= n || !p || used[p.id] || Store.isOut(p)) return;
+      used[p.id] = true;
+      out.push({ p, soon: true, filler: true, start: 0, end: 0, title: p.name, message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
+    });
+    while (out.length < n) out.push({ p: { id: 0, name: "নতুন অফার", emoji: "🎁", tint: "#fbe3d3" }, soon: true, filler: true, start: 0, end: 0, title: "নতুন অফার", message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
+    return out;
   }
   const off = (p) => (p.old && p.old > p.price ? Math.round(((p.old - p.price) / p.old) * 100) : 0);
   const img = (p) => (p.images && p.images[0]) || p.img || "";
@@ -131,7 +149,7 @@
   }
   function miniHTML(o, idx) {
     const p = o.p, im = img(p), pc = off(p);
-    return `<button class="of-mini" type="button" data-go="${idx}" aria-label="${esc(o.title)} অফারটি বড় করে দেখুন">
+    const inner = `
         <span class="m-img" style="--tint:${esc(p.tint || "#fbf5d7")}">
           ${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
           ${!o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}
@@ -142,8 +160,11 @@
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
           ${o.soon ? "" : `<span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>`}
         </span>
-        ${o.soon ? `<span class="m-soon"><b>⏳ Coming Soon</b>${o.start ? `<span class="of-cmp" data-t="${o.start}" data-kind="start"></span>` : ""}</span>` : ""}
-      </button>`;
+        ${o.soon ? `<span class="m-soon"><b>⏳ Coming Soon</b>${o.start ? `<span class="of-cmp" data-t="${o.start}" data-kind="start"></span>` : ""}</span>` : ""}`;
+    // chalu offer: click korle boro card e ashe. Coming Soon card: click hoy na
+    return o.soon
+      ? `<div class="of-mini is-soon" role="group" aria-label="${esc(o.title)} শীঘ্রই আসছে">${inner}</div>`
+      : `<button class="of-mini" type="button" data-go="${idx}" aria-label="${esc(o.title)} অফারটি বড় করে দেখুন">${inner}</button>`;
   }
   function allCardHTML(o, i) {
     const p = o.p, href = `p/${p.id}.html`;
@@ -177,26 +198,28 @@
   }
 
   // ---------- render ----------
+  // daner 4 ta choto card: age onno chalu offer gulo (click korle boro card e ashe), tarpor Coming Soon gulo
   function paintSmalls() {
-    const n = list.length, cnt = Math.min(MAX_MINI, n - 1);
-    zone.className = "of-zone s" + cnt + (allSoon() ? " all-soon" : "");
-    let h = "";
-    for (let k = 1; k <= cnt; k++) { const idx = (cur + k) % n; h += miniHTML(list[idx], idx); }
-    smallsEl.innerHTML = h;
+    const b = bigList(), out = [];
+    for (let k = 1; k < b.length; k++) out.push({ o: b[(cur + k) % b.length], idx: (cur + k) % b.length });
+    items.filter((o) => o.soon && !b.includes(o)).forEach((o) => out.push({ o, idx: -1 }));
+    const minis = out.slice(0, MAX_MINI);
+    zone.className = "of-zone s" + minis.length + (allSoon() ? " all-soon" : "");
+    smallsEl.innerHTML = minis.map((m) => miniHTML(m.o, m.idx)).join("");
   }
   function restartBar() {
     barI.classList.remove("run");
-    if (list.length < 2 || reduce || allSoon()) return;
+    if (bigList().length < 2 || reduce || allSoon()) return;
     void barI.offsetWidth;
     barI.classList.add("run");
   }
   function show(i, dir, first) {
-    const n = list.length;
+    const b = bigList(), n = b.length;
     cur = (i + n) % n;
     const old = stage.querySelector(".of-slide:not(.leave)");
     const el = document.createElement("div");
     el.className = "of-slide" + (first || reduce ? "" : " enter");
-    el.innerHTML = slideHTML(list[cur]);
+    el.innerHTML = slideHTML(b[cur]);
     stage.style.setProperty("--dx", (dir < 0 ? -48 : 48) + "px");
     stage.appendChild(el);
     if (old) { old.classList.add("leave"); old.setAttribute("aria-hidden", "true"); setTimeout(() => old.remove(), reduce ? 0 : 600); }
@@ -206,7 +229,7 @@
     tick();
     restartBar();
   }
-  const go = (d) => { if (list.length > 1 && !allSoon()) show(cur + d, d); };
+  const go = (d) => { if (bigList().length > 1 && !allSoon()) show(cur + d, d); };
 
   function renderAll() {
     if (!open) return;
@@ -215,12 +238,12 @@
   }
   function render() {
     build();
-    if (!loaded || !list.length) { sec.hidden = true; stage.innerHTML = ""; return; }
+    if (!loaded || !items.length) { sec.hidden = true; stage.innerHTML = ""; return; }
     sec.hidden = false;
     const soonAll = allSoon();
     if (soonAll) open = false;
     stage.innerHTML = "";
-    if (cur >= list.length) cur = 0;
+    if (cur >= bigList().length) cur = 0;
 
     liveEl.classList.toggle("soon", soonAll);
     liveTxt.textContent = soonAll ? "COMING SOON" : "LIVE অফার চলছে";
@@ -229,7 +252,7 @@
     gate.hidden = !soonAll;
     if (soonAll) gateHTML();
 
-    ctl.hidden = list.length < 2 || soonAll;
+    ctl.hidden = bigList().length < 2 || soonAll;
     allEl.hidden = !open;
     moreBox.hidden = soonAll || (list.length <= 1 + MAX_MINI && !open);
     moreBtn.setAttribute("aria-expanded", String(open));
