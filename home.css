@@ -369,9 +369,10 @@
 .hero-dots button[aria-selected="true"]{width:28px;background:var(--green)}
 .hero-dots button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
+/* hero slide: smooth animation shobsomoy chalu (reduce-motion e-o; style.css er global "transition:none" ke override kore) */
 @media (prefers-reduced-motion:reduce){
-  .hero-slide,.hero-slide.is-active,.hero-slide.is-prev{transform:none;transition:opacity .4s ease,visibility 0s linear .4s}
-  .hero-slide.is-active{transition:opacity .4s ease,visibility 0s}
+  .hero-slide{transition:opacity var(--hs-speed) ease,transform var(--hs-speed) cubic-bezier(.22,.8,.25,1),visibility 0s linear var(--hs-speed)!important}
+  .hero-slide.is-active{transition:opacity var(--hs-speed) ease,transform var(--hs-speed) cubic-bezier(.22,.8,.25,1),visibility 0s!important}
 }
 
 /* ===== Hero slider: computer e chhobi daan dike (right align). Phone/tablet e majhkhane thake ===== */

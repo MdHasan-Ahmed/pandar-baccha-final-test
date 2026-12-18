@@ -2,7 +2,6 @@
 (function () {
   const box = document.getElementById("heroSlides"), dotsEl = document.getElementById("heroDots");
   if (!box) return;
-  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ms = Number(box.dataset.ms) || 4000;
   let slides = [...box.querySelectorAll(".hero-slide")], cur = 0, timer = null, paused = false, leaveT = null;
 
@@ -51,7 +50,8 @@
   }
 
   function stop() { clearInterval(timer); timer = null; }
-  function start() { if (reduce || slides.length < 2 || timer) return; timer = setInterval(() => { if (!paused && !document.hidden) go(cur + 1, 1); }, ms); }
+  function start() { if (slides.length < 2 || timer) return;   // Reduce-motion on thakleo auto slide chalu thakbe
+    timer = setInterval(() => { if (!paused && !document.hidden) go(cur + 1, 1); }, ms); }
   function restart() { stop(); start(); }
 
   // mouse upore thakle ba keyboard focus thakle thambe
