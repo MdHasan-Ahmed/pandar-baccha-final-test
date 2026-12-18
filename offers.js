@@ -82,7 +82,7 @@
       used[p.id] = true;
       out.push({ p, soon: true, filler: true, start: 0, end: 0, title: p.name, message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
     });
-    while (out.length < n) out.push({ p: { id: 0, name: "নতুন অফার", emoji: "🎁", tint: "#fbe3d3" }, soon: true, filler: true, start: 0, end: 0, title: "নতুন অফার", message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
+    while (out.length < n) out.push({ p: { id: 0, name: "নতুন অফার", tint: "#fbe3d3" }, soon: true, filler: true, start: 0, end: 0, title: "নতুন অফার", message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
     return out;
   }
   const off = (p) => (p.old && p.old > p.price ? Math.round(((p.old - p.price) / p.old) * 100) : 0);
@@ -114,8 +114,8 @@
   }
   function mediaHTML(o) {
     const p = o.p, im = img(p), pc = off(p), href = `p/${p.id}.html`;
-    const pic = im ? `<img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`;
-    if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">⏳ শীঘ্রই আসছে</span></div>`;
+    const pic = im ? `<img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : "";
+    if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">শীঘ্রই আসছে</span></div>`;
     return `<a class="of-media" href="${href}" aria-label="${esc(o.title)}" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}
         <span class="of-flag">${esc(o.flag)}</span>
         ${pc ? `<span class="of-off"><b>${bn(pc)}%</b><small>ছাড়</small></span>` : ""}
@@ -127,7 +127,7 @@
   }
   // card er upor transparent black overlay: "Coming Soon" + timer
   function soonHTML(o, small) {
-    return `<div class="of-soon${small ? " sm" : ""}"><span class="of-soon-ic" aria-hidden="true">⏳</span><strong class="bn">Coming Soon</strong>
+    return `<div class="of-soon${small ? " sm" : ""}"><strong class="bn">Coming Soon</strong>
       ${o.start ? `${small ? "" : `<small class="bn">অফার শুরু হবে ${esc(when(o.start))}</small>`}${cd(o.start, "start", "", small ? "" : "big")}` : `<small class="bn">খুব শীঘ্রই আসছে, চোখ রাখুন!</small>`}
     </div>`;
   }
@@ -145,7 +145,7 @@
         ${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}
         ${o.perks.length ? `<ul class="of-perks bn">${o.perks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         ${priceHTML(p)}
-        ${cd(o.end, "end", "⏰ অফার শেষ হতে বাকি")}
+        ${cd(o.end, "end", "অফার শেষ হতে বাকি")}
         ${stockHTML(p)}
         ${actionsHTML(p)}
       </div>`;
@@ -154,7 +154,7 @@
     const p = o.p, im = img(p), pc = off(p);
     const inner = `
         <span class="m-img" style="--tint:${esc(p.tint || "#fbf5d7")}">
-          ${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
+          ${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : ""}
           ${!o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}
           ${o.soon ? "" : `<span class="m-go">দেখুন →</span>`}
         </span>
@@ -162,9 +162,9 @@
           <span class="m-name">${esc(o.title)}</span>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
           ${o.soon ? "" : `<span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>`}
-          ${!o.soon && o.end ? `<span class="m-timer">⏰ <span class="of-cmp" data-t="${o.end}" data-kind="end"></span></span>` : ""}
+          ${!o.soon && o.end ? `<span class="m-timer">বাকি <span class="of-cmp" data-t="${o.end}" data-kind="end"></span></span>` : ""}
         </span>
-        ${o.soon ? `<span class="m-soon"><b>⏳ Coming Soon</b>${o.start ? `<span class="of-cmp" data-t="${o.start}" data-kind="start"></span>` : ""}</span>` : ""}`;
+        ${o.soon ? `<span class="m-soon"><b>Coming Soon</b>${o.start ? cd(o.start, "start", "", "mini") : ""}</span>` : ""}`;
     // chalu offer: click korle boro card e ashe. Coming Soon card: click hoy na
     return o.soon
       ? `<div class="of-mini is-soon" role="group" aria-label="${esc(o.title)} শীঘ্রই আসছে">${inner}</div>`
@@ -183,7 +183,7 @@
         <h3 class="of-title bn"><a href="${href}">${esc(o.title)}</a></h3>
         ${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}
         ${priceHTML(p)}
-        ${cd(o.end, "end", "⏰ অফার শেষ হতে বাকি")}
+        ${cd(o.end, "end", "অফার শেষ হতে বাকি")}
         ${actionsHTML(p)}
       </div>
     </article>`;

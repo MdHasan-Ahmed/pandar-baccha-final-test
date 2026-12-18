@@ -209,10 +209,7 @@
 /* ---------- Desktop/tablet: pura Offer Zone ek screen e (niche New Arrival er shuru-o dekha jay) ---------- */
 @media (min-width:901px){
   #offer-zone.home-sec{padding-top:18px;padding-bottom:12px}
-  #offer-zone .sec-head{margin-bottom:12px;max-width:none}
-  #offer-zone .sec-head h2{font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.2}
-  #offer-zone .sec-head h2 em{display:inline;margin-left:.35em}
-  #offer-zone .sec-head p{margin-top:2px;font-size:.95rem}
+  #offer-zone .sec-head{margin-bottom:16px}
   .of-live{margin-bottom:6px;padding:2px 12px 2px 9px;font-size:.8rem}
   .of-zone{gap:16px}
   .of-more{margin-top:14px}
@@ -253,4 +250,45 @@
 }
 @media (min-width:1101px){
   .of-slide .wish-btn{right:auto;left:calc(44% - 46px)}
+}
+
+/* ---------- Heading: "কী খুঁজছেন?" category heading er moto (rong + nicher bakano dag) ---------- */
+#offer-zone .sec-head h2{font-size:clamp(1.8rem,3.6vw,2.5rem);line-height:1.25;color:var(--cha)}
+#offer-zone .sec-head h2 em{display:block;width:fit-content;margin:4px auto 0;padding:0 4px 10px;
+  font-size:clamp(1.05rem,2vw,1.4rem);font-weight:600;color:var(--green-d);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M3 2Q100 12 197 2' fill='none' stroke='%23ff8a00' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") bottom/100% 9px no-repeat}
+#offer-zone .sec-head p{margin-top:6px;font-size:1rem}
+
+/* ---------- Mini card Coming Soon: nicher timer (din-ghonta-minit-second) ---------- */
+.m-soon{gap:6px}
+.m-soon .of-count{justify-content:center;gap:0}
+.m-soon .of-count .t{gap:4px}
+.m-soon .of-count .t span{min-width:36px;padding:3px 4px 2px;background:#fbf5d7;color:var(--cha2);font-size:.9rem}
+.m-soon .of-count .t small{font-size:.56rem;color:var(--cha2);opacity:.85}
+
+/* ---------- Desktop: card boro (height) + shudhu bahirer kona gulo gol ---------- */
+@media (min-width:901px){
+  .of-zone{--of-r:26px}
+  .of-big{border-radius:var(--of-r) 0 0 var(--of-r)}
+  .of-mini{border-radius:0}
+  .of-zone.s4 .of-mini:nth-child(2){border-top-right-radius:var(--of-r)}
+  .of-zone.s4 .of-mini:nth-child(4){border-bottom-right-radius:var(--of-r)}
+  .of-zone.s3 .of-mini:nth-child(3){border-radius:0 var(--of-r) var(--of-r) 0}
+  .of-zone.s2 .of-mini:nth-child(1){border-top-right-radius:var(--of-r)}
+  .of-zone.s2 .of-mini:nth-child(2){border-bottom-right-radius:var(--of-r)}
+  .of-zone.s1 .of-mini:nth-child(1){border-radius:0 var(--of-r) var(--of-r) 0}
+  .of-zone.s0 .of-big{border-radius:var(--of-r)}
+  .of-gate{border-radius:var(--of-r)}
+}
+@media (min-width:1101px){
+  .of-zone{min-height:clamp(500px,calc(100vh - 330px),620px)}
+}
+
+/* boro card er bhetor ta majhkhane, Coming Soon overlay ektu ghon (nicher likha jate na dekha jay) */
+.m-soon{background:rgba(24,14,9,.88)}
+@media (min-width:1101px){
+  .of-slide .of-body{gap:10px}
+  .of-slide .of-title{font-size:1.5rem}
+  .of-slide .of-price span{font-size:1.7rem}
+  .of-slide .of-body .actions{margin-top:8px}
 }
