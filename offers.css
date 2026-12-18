@@ -300,3 +300,7 @@
 .of-mini .actions .btn.g{background:rgba(219,128,86,.14);color:var(--green)}
 .of-mini .actions .btn.g:hover{background:var(--green);color:#fff}
 .of-mini .actions .btn:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+
+/* boro (bame) card: product chhobi kete jabe na, puro chhobi dekhabe (khali jayga e tint color thakbe) */
+.of-big .of-media img{object-fit:contain}
+.of-big:hover .of-media img{transform:scale(1.03)}
