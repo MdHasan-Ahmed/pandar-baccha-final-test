@@ -111,7 +111,8 @@
   }
   function mediaHTML(o) {
     const p = o.p, im = img(p), pc = off(p), href = `p/${p.id}.html`;
-    const pic = im ? `<img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`;
+    // of-blur: chhobir-i blur kora copy, chhobi er pichone background hishebe thake (card er background dekha jay na)
+    const pic = im ? `<img class="of-blur" src="${esc(im)}" alt="" aria-hidden="true" decoding="async"><img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`;
     if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">⏳ শীঘ্রই আসছে</span></div>`;
     return `<a class="of-media" href="${href}" aria-label="${esc(o.title)}" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}
         <span class="of-flag">${esc(o.flag)}</span>

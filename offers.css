@@ -11,7 +11,7 @@
 .of-zone{display:grid;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
 .of-smalls{display:contents}
 .of-big{grid-row:1 / -1;position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--card);border-radius:var(--radius);
-  box-shadow:0 4px 14px rgba(99,70,58,.18);border-top:5px solid var(--red)}
+  box-shadow:0 4px 14px rgba(99,70,58,.18)}
 
 /* choto card kom thakle layout */
 .of-zone.s0{grid-template-columns:1fr;grid-template-rows:auto}
@@ -257,8 +257,8 @@
 .of-mini .m-timer{display:block;font:700 .78rem "Baloo 2","Noto Sans Bengali",sans-serif;letter-spacing:.02em;color:var(--cha2)}
 .of-mini .m-timer::before{content:"⏰ "}
 .of-mini .actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;width:auto}
-.of-mini .actions .btn{width:auto;font-size:.76rem;line-height:1.2;padding:5px 9px;border-radius:5px;box-shadow:none;white-space:nowrap}
-.of-mini .actions .btn.r{font-size:.76rem;padding:5px 9px}
+/* choto card er button = boro card er button er hubohu style (.of-body .actions .btn) */
+.of-mini .actions .btn,.of-mini .actions .btn.r{width:auto;font-size:.9rem;padding:6px 16px;border-radius:6px;white-space:nowrap}
 .of-mini .m-go{display:none}
 .of-mini:hover{transform:none}
 
@@ -294,13 +294,42 @@
     .of-sec .of-live{position:static;transform:none;display:flex;width:max-content;margin:0 0 6px}
 }
 
-/* ===== choto card er button: border nai, shadow nai ===== */
-.of-mini .actions .btn,.of-mini .actions .btn:hover,.of-mini .actions .btn:active,
-.of-mini .actions .btn.g,.of-mini .actions .btn.g:hover,.of-mini .actions .btn.r,.of-mini .actions .btn.r:hover{border:0;outline:0;box-shadow:none}
-.of-mini .actions .btn.g{background:rgba(219,128,86,.14);color:var(--green)}
-.of-mini .actions .btn.g:hover{background:var(--green);color:#fff}
-.of-mini .actions .btn:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
-
 /* boro (bame) card: product chhobi kete jabe na, puro chhobi dekhabe (khali jayga e tint color thakbe) */
 .of-big .of-media img{object-fit:contain}
 .of-big:hover .of-media img{transform:scale(1.03)}
+
+
+/* ===== 1) Boro card er niche er loading bar: chocolate color ===== */
+.of-bar i{background:var(--cha)}
+
+/* ===== 2) Boro card er chhobi: pichone blur (card er background dekha jabe na), shamne puro chhobi ===== */
+.of-media .of-blur{inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) saturate(1.1);transform:none;opacity:.95;pointer-events:none}
+.of-big:hover .of-media .of-blur{transform:none}
+.of-all-card .of-blur{display:none}
+
+/* ===== 3) Choto card: chhobi bame, info + button daane (right align) ===== */
+.of-mini .m-info{align-items:flex-end;text-align:right}
+.of-mini .m-name{text-align:right}
+.of-mini .m-price{justify-content:flex-end}
+.of-mini .m-timer{text-align:right}
+.of-mini .actions{justify-content:flex-end;gap:6px}
+.of-mini.is-soon .m-info{align-items:flex-end}
+
+/* ===== 4) Pura zone er bahirer 4 kona halka round (computer e) =====
+   bame boro card: top-left + bottom-left. Ekdom daane: top-right + bottom-right. Radius bodlate --of-r */
+@media (min-width:901px){
+  .of-zone{--of-r:12px}
+  .of-gate{border-radius:var(--of-r)}
+  .of-big{border-radius:var(--of-r) 0 0 var(--of-r)}
+  .of-zone.s0 .of-big{border-radius:var(--of-r)}
+  /* top-right */
+  .of-zone.s1 .of-mini:first-child{border-radius:0 var(--of-r) var(--of-r) 0}
+  .of-zone.s2 .of-mini:first-child,
+  .of-zone.s3 .of-mini:nth-child(2),.of-zone.s4 .of-mini:nth-child(2),
+  .of-zone.s5 .of-mini:nth-child(2),.of-zone.s6 .of-mini:nth-child(2){border-top-right-radius:var(--of-r)}
+  /* bottom-right */
+  .of-zone.s2 .of-mini:last-child,.of-zone.s3 .of-mini:last-child,.of-zone.s4 .of-mini:last-child,
+  .of-zone.s5 .of-mini:last-child,.of-zone.s6 .of-mini:last-child{border-bottom-right-radius:var(--of-r)}
+  /* 3 ba 5 ta choto card hole shesh card ta khali jayga bhore dey, tahole daan dik e kona ta thik thake */
+  .of-zone.s3 .of-mini:last-child,.of-zone.s5 .of-mini:last-child{grid-column:2 / -1}
+}
