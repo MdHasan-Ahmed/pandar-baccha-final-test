@@ -202,73 +202,59 @@
 .of-mini.is-soon:hover .m-img img{transform:none}
 .of-ctl[hidden]{display:none}
 
-/* ---------- Mini card timer (second soho) ---------- */
-.of-mini .m-timer{display:block;margin-top:4px;font:700 .82rem "Noto Sans Bengali","Baloo 2",sans-serif;color:var(--red)}
-.of-mini .m-timer .of-cmp{color:var(--red);font-size:.92rem;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+/* ===== Offer Zone: final layout (heading, image fit, timer design, gol kona) ===== */
 
-/* ---------- Desktop/tablet: pura Offer Zone ek screen e (niche New Arrival er shuru-o dekha jay) ---------- */
-@media (min-width:901px){
-  #offer-zone.home-sec{padding-top:18px;padding-bottom:12px}
-  #offer-zone .sec-head{margin-bottom:16px}
-  .of-live{margin-bottom:6px;padding:2px 12px 2px 9px;font-size:.8rem}
-  .of-zone{gap:16px}
-  .of-more{margin-top:14px}
-  .of-stage{min-height:0}
-  .of-media{aspect-ratio:1 / .6}
-  .of-off{width:54px;height:54px;left:10px;bottom:10px}
-  .of-off b{font-size:.95rem}
-  .of-off small{font-size:.66rem}
-  .of-body{gap:5px;padding:12px 16px 8px}
-  .of-title{font-size:1.25rem}
-  .of-msg{padding:4px 10px;font-size:.92rem;line-height:1.45}
-  .of-perks{font-size:.9rem;line-height:1.4;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px 12px}
-  .of-price span{font-size:1.45rem}
-  .of-count .t span{min-width:40px;font-size:.98rem}
-  .of-stock{max-width:none}
-  .of-body .actions .btn{padding:7px 18px;font-size:.92rem}
-  .of-ctl{padding:4px 16px 8px}
-  .of-arrows button{width:32px;height:32px}
-  .of-mini .m-img{min-height:84px}
-  .of-mini .m-info{padding:7px 12px 9px}
-  .of-mini .m-price{font-size:1.02rem}
-}
+/* image kete jabe na, puro dekha jabe (pashe tint rong) */
+.of-media img,.of-mini .m-img img,.of-all-card .of-media img{object-fit:contain}
+.of-big:hover .of-media img,.of-mini:hover .m-img img{transform:none}
 
-/* boro screen: boro card ta ar choto card gulo পাশাপাশি (chhobi bame, tothyo daane) */
-@media (min-width:1101px){
-  .of-zone{grid-template-columns:1.7fr 1fr 1fr}
-  .of-zone.s1{grid-template-columns:1.7fr 1fr}
-  .of-zone.s2{grid-template-columns:1.7fr 1fr}
-  .of-slide{flex-direction:row;height:100%}
-  .of-slide.enter,.of-slide.leave{height:100%}
-  .of-slide .of-media{flex:0 0 44%;aspect-ratio:auto;min-height:280px}
-  .of-slide .of-body{flex:1;min-width:0;justify-content:center;padding:14px 18px 10px}
-  .of-mini{flex-direction:row}
-  .of-mini .m-img{flex:0 0 42%;min-height:0}
-  .of-mini .m-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px}
-  .of-mini .m-msg{-webkit-line-clamp:2}
-  .of-mini .m-go{display:none}
-}
-@media (min-width:1101px){
-  .of-slide .wish-btn{right:auto;left:calc(44% - 46px)}
-}
-
-/* ---------- Heading: "কী খুঁজছেন?" category heading er moto (rong + nicher bakano dag) ---------- */
+/* Heading: "কী খুঁজছেন?" category heading er moto */
 #offer-zone .sec-head h2{font-size:clamp(1.8rem,3.6vw,2.5rem);line-height:1.25;color:var(--cha)}
 #offer-zone .sec-head h2 em{display:block;width:fit-content;margin:4px auto 0;padding:0 4px 10px;
   font-size:clamp(1.05rem,2vw,1.4rem);font-weight:600;color:var(--green-d);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M3 2Q100 12 197 2' fill='none' stroke='%23ff8a00' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") bottom/100% 9px no-repeat}
 #offer-zone .sec-head p{margin-top:6px;font-size:1rem}
 
-/* ---------- Mini card Coming Soon: nicher timer (din-ghonta-minit-second) ---------- */
-.m-soon{gap:6px}
-.m-soon .of-count{justify-content:center;gap:0}
-.m-soon .of-count .t{gap:4px}
-.m-soon .of-count .t span{min-width:36px;padding:3px 4px 2px;background:#fbf5d7;color:var(--cha2);font-size:.9rem}
-.m-soon .of-count .t small{font-size:.56rem;color:var(--cha2);opacity:.85}
+/* Timer: boro card er moto box design, choto card e-o (din / ghonta / minit / second) */
+.of-count.mini{gap:0}
+.of-count.mini .t{gap:4px}
+.of-count.mini .t span{min-width:38px;padding:3px 4px 2px;font-size:.92rem}
+.of-count.mini .t small{font-size:.56rem}
+.of-mini .of-count{margin-top:6px}
+.m-soon{gap:6px;background:rgba(24,14,9,.88)}
+.m-soon .of-count{justify-content:center}
+.m-soon .of-count .t span{background:#fbf5d7;color:var(--cha2)}
+.m-soon .of-count .t small{color:var(--cha2);opacity:.85}
 
-/* ---------- Desktop: card boro (height) + shudhu bahirer kona gulo gol ---------- */
+/* Desktop/tablet: boro card = upore chhobi, niche tothyo. Choto card o tai (chhobi upore, tothyo niche) */
 @media (min-width:901px){
-  .of-zone{--of-r:26px}
+  #offer-zone.home-sec{padding-top:18px;padding-bottom:12px}
+  #offer-zone .sec-head{margin-bottom:16px}
+  .of-live{margin-bottom:6px;padding:2px 12px 2px 9px;font-size:.8rem}
+  .of-zone{--of-r:26px;gap:16px}
+  .of-more{margin-top:14px}
+  .of-stage{min-height:0}
+  .of-media{aspect-ratio:1 / .66}
+  .of-off{width:54px;height:54px;left:10px;bottom:10px}
+  .of-off b{font-size:.95rem}
+  .of-off small{font-size:.66rem}
+  .of-body{gap:6px;padding:12px 18px 8px}
+  .of-title{font-size:1.35rem}
+  .of-msg{padding:4px 10px;font-size:.92rem;line-height:1.45}
+  .of-perks{font-size:.9rem;line-height:1.4;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px 12px}
+  .of-price span{font-size:1.5rem}
+  .of-count .t span{min-width:42px;font-size:1rem}
+  .of-count.mini .t span{min-width:38px;font-size:.92rem}
+  .of-stock{max-width:none}
+  .of-body .actions .btn{padding:8px 18px;font-size:.95rem}
+  .of-ctl{padding:4px 16px 8px}
+  .of-arrows button{width:32px;height:32px}
+  .of-mini .m-img{min-height:120px}
+  .of-mini .m-info{padding:8px 12px 10px}
+  .of-mini .m-price{font-size:1.02rem}
+  .of-mini .m-go{display:none}
+
+  /* shudhu bahirer kona gulo gol */
   .of-big{border-radius:var(--of-r) 0 0 var(--of-r)}
   .of-mini{border-radius:0}
   .of-zone.s4 .of-mini:nth-child(2){border-top-right-radius:var(--of-r)}
@@ -279,16 +265,4 @@
   .of-zone.s1 .of-mini:nth-child(1){border-radius:0 var(--of-r) var(--of-r) 0}
   .of-zone.s0 .of-big{border-radius:var(--of-r)}
   .of-gate{border-radius:var(--of-r)}
-}
-@media (min-width:1101px){
-  .of-zone{min-height:clamp(500px,calc(100vh - 330px),620px)}
-}
-
-/* boro card er bhetor ta majhkhane, Coming Soon overlay ektu ghon (nicher likha jate na dekha jay) */
-.m-soon{background:rgba(24,14,9,.88)}
-@media (min-width:1101px){
-  .of-slide .of-body{gap:10px}
-  .of-slide .of-title{font-size:1.5rem}
-  .of-slide .of-price span{font-size:1.7rem}
-  .of-slide .of-body .actions{margin-top:8px}
 }

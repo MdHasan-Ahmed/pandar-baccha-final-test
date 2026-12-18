@@ -17,6 +17,9 @@
   const FILL_WITH_COMING_SOON = true;
   const EMPTY_IDS = [1, 13, 12, 14, 7];          // Coming Soon card e kon product dekhabe (products.js er id)
   const EMPTY_MSG = "নতুন ধামাকা অফার শীঘ্রই আসছে!";
+  // Coming Soon card e timer: Sheet e kono offer er Start somoy na thakle ei somoy dhore ginti hobe.
+  // (Sheet er kono "soon" offer er Start somoy thakle sheta-i age dhora hoy.) Na chaile: ""
+  const SOON_DEFAULT_AT = "2026-12-31T20:00:00+06:00";
   // -------------------------------------------------------------------
 
   // Sheet e keu fire emoji likhe dileo dekhabe na
@@ -69,10 +72,15 @@
     }).filter(Boolean);
     list.sort((a, b) => Number(a.soon) - Number(b.soon));     // chalu offer age
     items = list.slice();
-    if (FILL_WITH_COMING_SOON && loaded) items = items.concat(fillers(1 + MAX_MINI - items.length, seen));
+    if (FILL_WITH_COMING_SOON && loaded) {
+      const ups = list.filter((o) => o.soon).map((o) => o.start).filter((t) => t > now);
+      const dflt = SOON_DEFAULT_AT ? Date.parse(SOON_DEFAULT_AT) : 0;
+      const fb = ups.length ? Math.min.apply(null, ups) : (dflt > now ? dflt : 0);
+      items = items.concat(fillers(1 + MAX_MINI - items.length, seen, fb));
+    }
   }
   // baki jayga gulo bhorar jonno "Coming Soon" card (timer chhara)
-  function fillers(n, used) {
+  function fillers(n, used, fb) {
     const out = [];
     if (n <= 0) return out;
     const pool = EMPTY_IDS.concat(PRODUCTS.filter((p) => p.old > p.price).map((p) => p.id), PRODUCTS.map((p) => p.id));
@@ -80,16 +88,16 @@
       const p = Store.BY_ID[id];
       if (out.length >= n || !p || used[p.id] || Store.isOut(p)) return;
       used[p.id] = true;
-      out.push({ p, soon: true, filler: true, start: 0, end: 0, title: p.name, message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
+      out.push({ p, soon: true, filler: true, start: fb || 0, end: 0, title: p.name, message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
     });
-    while (out.length < n) out.push({ p: { id: 0, name: "নতুন অফার", tint: "#fbe3d3" }, soon: true, filler: true, start: 0, end: 0, title: "নতুন অফার", message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
+    while (out.length < n) out.push({ p: { id: 0, name: "নতুন অফার", tint: "#fbe3d3" }, soon: true, filler: true, start: fb || 0, end: 0, title: "নতুন অফার", message: EMPTY_MSG, perks: [], flag: DEFAULT_FLAG });
     return out;
   }
   const off = (p) => (p.old && p.old > p.price ? Math.round(((p.old - p.price) / p.old) * 100) : 0);
   const img = (p) => (p.images && p.images[0]) || p.img || "";
 
   // ---------- pieces ----------
-  const cd = (t, kind, label, cls) => t ? `<div class="of-count ${cls || ""}" data-t="${t}" data-kind="${kind}">${label ? `<span>${label}</span>` : ""}<div class="t"></div></div>` : "";
+  const cd = (t, kind, label, cls) => t ? `<span class="of-count ${cls || ""}" data-t="${t}" data-kind="${kind}">${label ? `<span>${label}</span>` : ""}<span class="t"></span></span>` : "";
   function paint(el) {
     const left = Math.max(0, Number(el.dataset.t) - Date.now());
     const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), c = s % 60;
@@ -162,7 +170,7 @@
           <span class="m-name">${esc(o.title)}</span>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
           ${o.soon ? "" : `<span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>`}
-          ${!o.soon && o.end ? `<span class="m-timer">বাকি <span class="of-cmp" data-t="${o.end}" data-kind="end"></span></span>` : ""}
+          ${!o.soon && o.end ? `${cd(o.end, "end", "", "mini")}` : ""}
         </span>
         ${o.soon ? `<span class="m-soon"><b>Coming Soon</b>${o.start ? cd(o.start, "start", "", "mini") : ""}</span>` : ""}`;
     // chalu offer: click korle boro card e ashe. Coming Soon card: click hoy na
@@ -190,7 +198,7 @@
   }
   // sob offer Coming Soon: pura section er majhe boro overlay
   function gateHTML() {
-    const starts = list.map((o) => o.start).filter((t) => t > Date.now());
+    const starts = items.map((o) => o.start).filter((t) => t > Date.now());
     const first = starts.length ? Math.min.apply(null, starts) : 0;
     gate.innerHTML = `<div class="of-gate-in">
       <h3 class="bn">Coming Soon</h3>
