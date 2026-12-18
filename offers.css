@@ -266,3 +266,20 @@
   .of-zone.s0 .of-big{border-radius:var(--of-r)}
   .of-gate{border-radius:var(--of-r)}
 }
+
+/* ===== Image kono bhabei kata jabe na (boro + choto card) ===== */
+.of-media img,.of-mini .m-img img,.of-all-card .of-media img{object-fit:contain !important;object-position:center}
+@media (min-width:901px){
+  .of-media{aspect-ratio:1 / .8}
+}
+/* boro screen: choto card e chhobi bame, tothyo daane */
+@media (min-width:1101px){
+  .of-mini{flex-direction:row}
+  .of-mini .m-img{flex:0 0 52%;min-height:0}
+  .of-mini .m-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px}
+  .of-mini .m-name{-webkit-line-clamp:2}
+  .of-mini .m-msg{-webkit-line-clamp:2}
+  .of-mini .of-count.mini .t{gap:3px;flex-wrap:wrap}
+  .of-mini .of-count.mini .t span{min-width:34px;font-size:.88rem}
+  .of-mini .m-price{margin-top:4px}
+}
