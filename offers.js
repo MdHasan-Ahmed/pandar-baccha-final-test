@@ -2,32 +2,53 @@
 // Product er chhobi/nam/dam ashe products.js theke (Offers tab e shudhu ProductID dite hoy).
 // Prottek offer er nijer state: "live" (chalu) ba "soon" (Coming Soon + timer). Sob offer "soon" hole pura section e Coming Soon dekhay.
 // config.js, products.js, cart-core.js, nav.js (wishBtn) er pore load korte hobe.
-(function () {
-  if (typeof PRODUCTS === "undefined" || typeof Store === "undefined") return;
-  const sec = document.getElementById("offer-zone");
+
+// Duita section: Offer Zone (Sheet tab "Offers") ar Combo Offer (Sheet tab "Combos"). Dui jaygar design/logic ek-i, shudhu ei setting alada.
+const ZONES = [
+  {
+    sec: "offer-zone", p: "of", action: "offers", key: "offers", cache: "offersCache2",
+    flag: "🔥 ধামাকা অফার", liveText: "LIVE অফার চলছে", zoneName: "অফার জোন",
+    moreText: "সব অফার দেখুন", hideText: "অফার লুকান",
+    emptyMsg: "নতুন ধামাকা অফার শীঘ্রই আসছে!",
+    emptyIds: [1, 13, 12, 14, 7, 2, 3],                 // Coming Soon card e kon product dekhabe (products.js er id)
+    comingSoonDate: "2027-01-01T00:00:00+06:00"
+  },
+  {
+    sec: "combo-offer", p: "cb", action: "combos", key: "combos", cache: "combosCache1",
+    flag: "🎁 কম্বো অফার", liveText: "LIVE কম্বো অফার চলছে", zoneName: "কম্বো অফার",
+    moreText: "সব কম্বো দেখুন", hideText: "কম্বো লুকান",
+    emptyMsg: "নতুন কম্বো অফার শীঘ্রই আসছে!",
+    emptyIds: [12, 7, 2, 3, 1, 13, 14],
+    comingSoonDate: "2027-01-01T00:00:00+06:00"
+  }
+];
+
+function initZone(CFG) {
+  const sec = document.getElementById(CFG.sec);
   if (!sec) return;
+  const P = CFG.p;
 
   // ---- Settings -----------------------------------------------------
   const SLIDE_MS = 5500;          // boro card koto millisecond por por bodlabe
   const CHECKOUT_URL = "checkout.html";
   const MAX_MINI = 6;             // daane choto card koyta (2 column x 3 row)
-  const DEFAULT_FLAG = "🔥 ধামাকা অফার";
+  const DEFAULT_FLAG = CFG.flag;
   // Layout shobsomoy same thake: 1 ta boro + 6 ta choto card (mot 7). Chalu offer kom hole baki jayga "Coming Soon" card diye bhore dei.
   // Na chaile: false (tahole shudhu Sheet er offer gulo-i dekhabe, offer na thakle section lukiye thakbe)
   const FILL_WITH_COMING_SOON = true;
-  const EMPTY_IDS = [1, 13, 12, 14, 7, 2, 3];          // Coming Soon card e kon product dekhabe (products.js er id)
-  const EMPTY_MSG = "নতুন ধামাকা অফার শীঘ্রই আসছে!";
+  const EMPTY_IDS = CFG.emptyIds;          // Coming Soon card e kon product dekhabe (products.js er id)
+  const EMPTY_MSG = CFG.emptyMsg;
   // Coming Soon card er timer ei somoy porjonto gone (Sheet e start somoy dewa offer er nijer somoy-i dekhabe). Format: "YYYY-MM-DDTHH:MM:SS+06:00". Faka ("") rakhle filler card e timer thakbe na
-  const COMING_SOON_DATE = "2027-01-01T00:00:00+06:00";
+  const COMING_SOON_DATE = CFG.comingSoonDate;
   // -------------------------------------------------------------------
 
   const $ = (id) => document.getElementById(id);
   const SOON_AT = COMING_SOON_DATE ? Date.parse(COMING_SOON_DATE) : 0;
   const soonAt = (o) => o.start || (SOON_AT > Date.now() ? SOON_AT : 0);   // offer er nijer start somoy, na thakle upor er COMING_SOON_DATE
-  const zone = $("ofZone"), stage = $("ofStage"), smallsEl = $("ofSmalls"), bigEl = $("ofBig"), gate = $("ofGate");
-  const barI = $("ofBarI"), counter = $("ofCount"), prevBtn = $("ofPrev"), nextBtn = $("ofNext");
-  const moreBox = $("ofMoreBox"), moreBtn = $("ofMore"), allEl = $("ofAll"), ctl = $("ofCtl");
-  const liveEl = $("ofLive"), liveTxt = $("ofLiveTxt");
+  const zone = $(P + "Zone"), stage = $(P + "Stage"), smallsEl = $(P + "Smalls"), bigEl = $(P + "Big"), gate = $(P + "Gate");
+  const barI = $(P + "BarI"), counter = $(P + "Count"), prevBtn = $(P + "Prev"), nextBtn = $(P + "Next");
+  const moreBox = $(P + "MoreBox"), moreBtn = $(P + "More"), allEl = $(P + "All"), ctl = $(P + "Ctl");
+  const liveEl = $(P + "Live"), liveTxt = $(P + "LiveTxt");
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   bigEl.style.setProperty("--ms", SLIDE_MS + "ms");
 
@@ -202,7 +223,7 @@
     const first = starts.length ? Math.min.apply(null, starts) : 0;
     gate.innerHTML = `<div class="of-gate-in">
       <h3 class="bn">Coming Soon</h3>
-      <p class="bn">${first ? `অফার জোন শুরু হবে ${esc(when(first))}` : "নতুন ধামাকা অফার শীঘ্রই আসছে!"}</p>
+      <p class="bn">${first ? `${CFG.zoneName} শুরু হবে ${esc(when(first))}` : CFG.emptyMsg}</p>
       ${first ? cd(first, "start", "", "four big") : ""}
       <small class="bn">সময় হলেই অফার নিজে থেকে চালু হয়ে যাবে। এই পেজে চোখ রাখুন!</small>
     </div>`;
@@ -257,7 +278,7 @@
     if (cur >= bigList().length) cur = 0;
 
     liveEl.classList.toggle("soon", soonAll);
-    liveTxt.textContent = soonAll ? "COMING SOON" : "LIVE অফার চলছে";
+    liveTxt.textContent = soonAll ? "COMING SOON" : CFG.liveText;
     zone.inert = soonAll;
     gate.hidden = !soonAll;
     if (soonAll) gateHTML();
@@ -266,7 +287,7 @@
     allEl.hidden = !open;
     moreBox.hidden = soonAll || (list.length <= 1 + MAX_MINI && !open);
     moreBtn.setAttribute("aria-expanded", String(open));
-    moreBtn.firstChild.nodeValue = open ? "অফার লুকান " : `সব অফার দেখুন (${bn(list.length)}) `;
+    moreBtn.firstChild.nodeValue = open ? CFG.hideText + " " : `${CFG.moreText} (${bn(list.length)}) `;
     show(cur, 1, true);
     renderAll();
   }
@@ -288,7 +309,7 @@
     open = !open;
     allEl.hidden = !open;
     moreBtn.setAttribute("aria-expanded", String(open));
-    moreBtn.firstChild.nodeValue = open ? "অফার লুকান " : `সব অফার দেখুন (${bn(list.length)}) `;
+    moreBtn.firstChild.nodeValue = open ? CFG.hideText + " " : `${CFG.moreText} (${bn(list.length)}) `;
     if (open) { renderAll(); allEl.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); }
   });
   bigEl.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") bigEl.classList.add("hold"); });
@@ -328,19 +349,21 @@
   function load() {
     if (typeof SITE === "undefined" || !SITE.orderEndpoint) return;
     try {
-      const c = JSON.parse(sessionStorage.getItem("offersCache2") || "null");
+      const c = JSON.parse(sessionStorage.getItem(CFG.cache) || "null");
       if (c && Date.now() - c.t < 60000 && Array.isArray(c.list)) { raw = c.list; loaded = true; render(); return; }
     } catch (e) {}
-    fetch(SITE.orderEndpoint + "?action=offers")
+    fetch(SITE.orderEndpoint + "?action=" + CFG.action)
       .then((r) => r.json())
       .then((d) => {
-        if (!d || !d.ok || !Array.isArray(d.offers)) return;
-        raw = d.offers; loaded = true;
-        try { sessionStorage.setItem("offersCache2", JSON.stringify({ t: Date.now(), list: raw })); } catch (e) {}
+        if (!d || !d.ok || !Array.isArray(d[CFG.key])) return;
+        raw = d[CFG.key]; loaded = true;
+        try { sessionStorage.setItem(CFG.cache, JSON.stringify({ t: Date.now(), list: raw })); } catch (e) {}
         render();
       })
       .catch(() => {});
   }
   document.addEventListener("stock:updated", () => { if (loaded) render(); });
   load();
-})();
+}
+
+if (typeof PRODUCTS !== "undefined" && typeof Store !== "undefined") ZONES.forEach(initZone);

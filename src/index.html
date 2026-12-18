@@ -164,6 +164,37 @@
   </section>
   <!-- ===== END SECTION 2 ===== -->
 
+  <!-- ===== COMBO OFFER (Google Sheet er "Combos" tab theke. Combo na thakle section nijei lukiye thakbe) =====
+       Combo add/bondho korte: Sheet e Combos tab. Code: offers.js (ZONES) + offers.css. Offer Zone er hubohu same design. -->
+  <section class="home-sec of-sec" id="combo-offer" aria-labelledby="comboTitle" hidden>
+    <div class="sec-head">
+      <span class="of-live" id="cbLive"><i aria-hidden="true"></i><b id="cbLiveTxt">LIVE কম্বো অফার চলছে</b></span>
+      <h2 class="bn" id="comboTitle">কম্বো অফার <em>একসাথে কিনলে বাড়তি সাশ্রয়</em></h2>
+    </div>
+    <div class="of-wrap" id="cbWrap">
+    <div class="of-zone s6" id="cbZone">
+      <article class="of-big" id="cbBig" aria-roledescription="carousel" aria-label="কম্বো অফার">
+        <div class="of-stage" id="cbStage" aria-live="off"></div>
+        <div class="of-ctl" id="cbCtl">
+          <span class="n" id="cbCount"></span>
+          <div class="of-arrows">
+            <button type="button" id="cbPrev" aria-label="আগের কম্বো"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" id="cbNext" aria-label="পরের কম্বো"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <div class="of-bar" aria-hidden="true"><i id="cbBarI"></i></div>
+      </article>
+      <div class="of-smalls" id="cbSmalls"></div>
+    </div>
+    <div class="of-gate" id="cbGate" hidden></div>
+    </div>
+    <div class="of-more" id="cbMoreBox" hidden>
+      <button class="tp-all" id="cbMore" type="button" aria-expanded="false" aria-controls="cbAll">সব কম্বো দেখুন <span class="ar" aria-hidden="true">→</span></button>
+    </div>
+    <div class="of-all" id="cbAll" hidden></div>
+  </section>
+  <!-- ===== END COMBO OFFER ===== -->
+
   
   <!-- ===== SECTION 4: Why Choose Us ===== -->
   <section class="home-sec" id="why-us" aria-labelledby="whyTitle">

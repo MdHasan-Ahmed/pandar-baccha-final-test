@@ -24,8 +24,11 @@ const OFFER_HEADERS = ["ProductID", "ProductName", "Title", "Message", "Benefit"
   Dam: product er nijer dam/ager dam e ja ache ta-i dekhabe, tai billing e kono gorbor hobe na.
 */
 
-function setupOffers() {
-  const sh = sheet_("Offers", OFFER_HEADERS);
+function setupOffers() { setupZone_("Offers", "autoOfferStatus"); }
+
+/** Offers ar Combos, dui tab er jonno ek-i setup (Combos.gs theke o dak hoy) */
+function setupZone_(tabName, triggerFn) {
+  const sh = sheet_(tabName, OFFER_HEADERS);
   sh.setFrozenRows(1);
   sh.getRange(1, 1, 1, OFFER_HEADERS.length).setFontWeight("bold").setBackground("#fde9dc");
   const prod = ss_().getSheetByName("Products");
@@ -44,11 +47,11 @@ function setupOffers() {
   sh.setColumnWidths(3, 1, 200); sh.setColumnWidths(4, 2, 260); sh.setColumnWidths(7, 2, 130);
 
   // timer shesh hole Status nijei bodlabe: protit minute e check kore
-  const has = ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === "autoOfferStatus");
-  if (!has) ScriptApp.newTrigger("autoOfferStatus").timeBased().everyMinutes(1).create();
+  const has = ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === triggerFn);
+  if (!has) ScriptApp.newTrigger(triggerFn).timeBased().everyMinutes(1).create();
 
   const tz = ss_().getSpreadsheetTimeZone();
-  Logger.log("Offers tab ready + auto status trigger on. Sheet er timezone: " + tz + (tz === "Asia/Dhaka" ? "" : "  <-- File > Settings > Time zone e Asia/Dhaka (Dhaka) dao, noile Start/End somoy bhul hobe"));
+  Logger.log(tabName + " tab ready + auto status trigger on. Sheet er timezone: " + tz + (tz === "Asia/Dhaka" ? "" : "  <-- File > Settings > Time zone e Asia/Dhaka (Dhaka) dao, noile Start/End somoy bhul hobe"));
 }
 
 /** Test er jonno 5 ta product boshay. SOB PURONO OFFER MUCHE DEY, tai real offer thakle Run korio na. */
@@ -93,8 +96,9 @@ function toMs_(v, endOfDay) {
 }
 
 /** Protit minute e (trigger) cholbe: Start somoy ashle Paused -> Active, End somoy ashle -> Ended */
-function autoOfferStatus() {
-  const sh = ss_().getSheetByName("Offers");
+function autoOfferStatus() { autoZoneStatus_("Offers", "sheet_offers"); }
+function autoZoneStatus_(tabName, cacheKey) {
+  const sh = ss_().getSheetByName(tabName);
   if (!sh || sh.getLastRow() < 2) return;
   const values = sh.getDataRange().getValues();
   const head = values.shift().map((h) => String(h).trim().toLowerCase());
@@ -112,15 +116,16 @@ function autoOfferStatus() {
     else if ((st === "paused" || st === "" || st === "বন্ধ") && start && now >= start) next = "Active";
     if (next) { sh.getRange(k + 2, iS + 1).setValue(next); changed = true; }
   });
-  if (changed) CacheService.getScriptCache().remove("sheet_offers");
+  if (changed) CacheService.getScriptCache().remove(cacheKey);
 }
 
 /** Site er jonno offer list. Trigger na cholleo somoy onujayi ThikThak state dey (live / soon) */
-function offersLive_() {
+function offersLive_() { return zoneLive_("Offers", "sheet_offers"); }
+function zoneLive_(tabName, cacheKey) {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get("sheet_offers");
+  const hit = cache.get(cacheKey);
   if (hit) return JSON.parse(hit);
-  const sh = ss_().getSheetByName("Offers");
+  const sh = ss_().getSheetByName(tabName);
   if (!sh || sh.getLastRow() < 2) return [];
 
   const values = sh.getDataRange().getValues();
@@ -147,6 +152,6 @@ function offersLive_() {
 
   list.sort((a, b) => a.order - b.order);
   list.forEach((o) => delete o.order);
-  try { cache.put("sheet_offers", JSON.stringify(list), 60); } catch (e) {}
+  try { cache.put(cacheKey, JSON.stringify(list), 60); } catch (e) {}
   return list;
 }

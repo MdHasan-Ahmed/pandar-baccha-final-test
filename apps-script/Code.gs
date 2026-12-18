@@ -9,6 +9,7 @@
  *  - GET ?action=stock   : kon product koto bikri hoyeche (site stock komate use kore)
  *  - GET ?action=reviews : Approved review gulo (product page ar home page e dekhabe)
  *  - GET ?action=offers  : Offers tab er Active offer gulo (home page er Offer Zone, Offers.gs)
+ *  - GET ?action=combos  : Combos tab er Active combo gulo (home page er Combo Offer, Combos.gs)
  *  - POST (auth_*) : customer account — Sign Up / Sign In (OTP), Continue with Google, account er order list
  *                    Setup er niyom: ACCOUNT-SETUP.txt dekho
  *
@@ -69,6 +70,7 @@ function doGet(e) {
   if (action === "stock") return json_({ ok: true, sold: soldMap_() });
   if (action === "reviews") return json_({ ok: true, reviews: approvedReviews_() });
   if (action === "offers") return json_({ ok: true, offers: offersLive_() });
+  if (action === "combos") return json_({ ok: true, combos: combosLive_() });
   if (action === "authcfg") return json_({ ok: true, channel: otpChannel_() });
   return json_({ ok: true });
 }
