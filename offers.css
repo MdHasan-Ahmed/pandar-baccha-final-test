@@ -283,3 +283,36 @@
   .of-mini .of-count.mini .t span{min-width:34px;font-size:.88rem}
   .of-mini .m-price{margin-top:4px}
 }
+
+/* ===== Image er pashe card er bg dekha jabe na: ek-i chhobir blur copy pashe bhore dey ===== */
+.of-blur{position:absolute;inset:-24px;z-index:0;background-size:cover;background-position:center;filter:blur(20px) saturate(1.1);transform:scale(1.05);pointer-events:none}
+.of-media img,.of-mini .m-img img{z-index:1}
+.of-media .of-flag,.of-media .of-off{z-index:2}
+.of-mini .m-off{z-index:2}
+
+/* ===== Choto card: Add to cart / Buy now ===== */
+.of-mini .m-img{border:0;padding:0;font:inherit;cursor:pointer;overflow:hidden}
+.of-mini.is-soon .m-img{cursor:default}
+.of-mini .m-info{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.of-mini .m-name a{color:inherit;text-decoration:none}
+.of-mini .m-name a:hover{color:var(--green-d)}
+.of-mini .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;width:auto}
+.of-mini .actions .btn{width:auto;padding:5px 11px;font-size:.8rem;border-radius:6px;line-height:1.3}
+
+/* ===== Shob chhobi 1:1 (square): image area shobsomoy exact square, tai kata/pashe-fanka kichu thake na =====
+   Layout: boro card bame (2 bhag), choto card 4 ta daane (2x2). Choto card: upore square chhobi, niche tothyo + Add to cart / Buy now */
+.of-media,.of-all-card .of-media{aspect-ratio:1 / 1;flex:none}
+.of-mini .m-img{aspect-ratio:1 / 1;flex:none;min-height:0}
+@media (min-width:901px){
+  .of-zone,.of-zone.s3,.of-zone.s4{grid-template-columns:2fr 1fr 1fr}
+  .of-zone.s1,.of-zone.s2{grid-template-columns:2fr 1fr}
+  .of-zone{grid-template-rows:auto auto}
+  .of-zone.s3 .of-mini:nth-child(3){grid-column:3;grid-row:1 / 3}
+}
+@media (min-width:1101px){
+  .of-mini{flex-direction:column}
+  .of-mini .m-img{flex:none;width:100%}
+  .of-mini .m-info{flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;padding:10px 14px 14px}
+  .of-mini .m-name,.of-mini .m-msg{-webkit-line-clamp:1}
+  .of-mini .actions{margin-top:auto;padding-top:8px}
+}

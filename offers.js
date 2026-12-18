@@ -122,7 +122,7 @@
   }
   function mediaHTML(o) {
     const p = o.p, im = img(p), pc = off(p), href = `p/${p.id}.html`;
-    const pic = im ? `<img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : "";
+    const pic = im ? `<i class="of-blur" style="background-image:url(&quot;${esc(im)}&quot;)"></i><img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : "";
     if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">শীঘ্রই আসছে</span></div>`;
     return `<a class="of-media" href="${href}" aria-label="${esc(o.title)}" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}
         <span class="of-flag">${esc(o.flag)}</span>
@@ -159,24 +159,23 @@
       </div>`;
   }
   function miniHTML(o, idx) {
-    const p = o.p, im = img(p), pc = off(p);
-    const inner = `
-        <span class="m-img" style="--tint:${esc(p.tint || "#fbf5d7")}">
-          ${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : ""}
-          ${!o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}
-          ${o.soon ? "" : `<span class="m-go">দেখুন →</span>`}
-        </span>
-        <span class="m-info bn">
-          <span class="m-name">${esc(o.title)}</span>
+    const p = o.p, im = img(p), pc = off(p), href = `p/${p.id}.html`, tint = esc(p.tint || "#fbf5d7");
+    const pic = im ? `<i class="of-blur" style="background-image:url(&quot;${esc(im)}&quot;)"></i><img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : "";
+    const badge = !o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : "";
+    const media = o.soon
+      ? `<span class="m-img" style="--tint:${tint}">${pic}${badge}</span>`
+      : `<button class="m-img" type="button" data-go="${idx}" style="--tint:${tint}" aria-label="${esc(o.title)} অফারটি বড় করে দেখুন">${pic}${badge}</button>`;
+    const info = `<div class="m-info bn">
+          <span class="m-name">${o.soon ? esc(o.title) : `<a href="${href}">${esc(o.title)}</a>`}</span>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
           ${o.soon ? "" : `<span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>`}
-          ${!o.soon && o.end ? `${cd(o.end, "end", "", "mini")}` : ""}
-        </span>
-        ${o.soon ? `<span class="m-soon"><b>Coming Soon</b>${o.start ? cd(o.start, "start", "", "mini") : ""}</span>` : ""}`;
-    // chalu offer: click korle boro card e ashe. Coming Soon card: click hoy na
+          ${!o.soon && o.end ? cd(o.end, "end", "", "mini") : ""}
+          ${o.soon ? "" : actionsHTML(p)}
+        </div>`;
+    // chalu offer: chhobi ba card e click korle boro card e ashe; nam e click korle product page; button gulo (Add to cart / Buy now) nijer kaj kore
     return o.soon
-      ? `<div class="of-mini is-soon" role="group" aria-label="${esc(o.title)} শীঘ্রই আসছে">${inner}</div>`
-      : `<button class="of-mini" type="button" data-go="${idx}" aria-label="${esc(o.title)} অফারটি বড় করে দেখুন">${inner}</button>`;
+      ? `<div class="of-mini is-soon" role="group" aria-label="${esc(o.title)} শীঘ্রই আসছে">${media}${info}<span class="m-soon"><b>Coming Soon</b>${o.start ? cd(o.start, "start", "", "mini") : ""}</span></div>`
+      : `<article class="of-mini" data-go="${idx}">${media}${info}</article>`;
   }
   function allCardHTML(o, i) {
     const p = o.p, href = `p/${p.id}.html`;
@@ -284,7 +283,7 @@
   prevBtn.addEventListener("click", () => go(-1));
   nextBtn.addEventListener("click", () => go(1));
   barI.addEventListener("animationend", () => go(1));
-  smallsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) show(Number(b.dataset.go), 1); });
+  smallsEl.addEventListener("click", (e) => { if (e.target.closest("a, .actions")) return; const b = e.target.closest("[data-go]"); if (b) show(Number(b.dataset.go), 1); });
   moreBtn.addEventListener("click", () => {
     open = !open;
     allEl.hidden = !open;
