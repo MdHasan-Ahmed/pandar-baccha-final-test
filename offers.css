@@ -204,19 +204,20 @@
 
 
 /* ================= COMPACT: pura Offer Zone ek screen e (~80%) ================= */
-/* heading: "কী খুঁজছেন?" (category) heading er hubohu same font/color/size/position */
+/* heading: "কী খুঁজছেন?" (category) heading er hubohu same (shudhu nicher bakano dag/border bad) */
 .of-sec.home-sec{padding-top:12px;padding-bottom:18px}
-.of-sec .sec-head{margin-bottom:10px;max-width:none;text-align:center}
-#offer-zone .sec-head h2{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;color:var(--ink);font-size:clamp(1.3rem,2.6vw,1.75rem);line-height:1.3}
-#offer-zone .sec-head h2 em{display:block;font-style:normal;color:var(--green)}
-@media (min-width:901px){
-  #offer-zone .sec-head h2{font-size:clamp(1.05rem,1.8vw,1.3rem)}
-  #offer-zone .sec-head h2 em{display:inline;margin-left:.35em}
+.of-sec .sec-head{margin-bottom:12px;max-width:none;text-align:center}
+#offer-zone .sec-head h2{font-family:"Noto Sans Bengali",sans-serif;font-weight:800;color:var(--cha);font-size:clamp(1.9rem,4vw,2.8rem);line-height:1.3}
+#offer-zone .sec-head h2 em{display:block;width:fit-content;margin:4px auto 0;padding:0 4px;font-style:normal;font-size:clamp(1.05rem,2vw,1.4rem);font-weight:600;color:var(--green-d)}
+@media (min-width:961px){
+  #offer-zone .sec-head{margin-bottom:8px}
+  #offer-zone .sec-head h2{line-height:1.15}
+  #offer-zone .sec-head h2 em{margin-top:0}
 }
 .of-sec .of-live{margin:0;padding:2px 12px 2px 9px;font-size:.78rem}
 
 /* zone er height = screen er ~80% (heading bad diye) */
-.of-zone{min-height:clamp(450px,calc(80vh - 100px),740px);gap:clamp(10px,1.2vw,16px);grid-template-rows:repeat(3,minmax(0,1fr))}
+.of-zone{min-height:clamp(450px,calc(80vh - 150px),740px);gap:clamp(10px,1.2vw,16px);grid-template-rows:repeat(3,minmax(0,1fr))}
 .of-zone.s2,.of-zone.s3,.of-zone.s4{grid-template-rows:repeat(2,minmax(0,1fr))}
 .of-zone.s0,.of-zone.s1{min-height:0}
 
@@ -270,7 +271,6 @@
   .of-mini{min-height:150px}
 }
 @media (max-width:560px){
-  .of-sec .sec-head h2 em{display:block;margin:0}
   .of-media{aspect-ratio:1 / .7}
   .of-mini .m-img{flex-basis:38%}
   .of-mini .m-msg{display:none}
@@ -281,18 +281,17 @@
   .of-sec.home-sec{padding-top:8px;padding-bottom:12px}
   .of-sec .sec-head{margin-bottom:6px}
   .of-perks{display:none}
-  .of-zone{min-height:clamp(420px,calc(80vh - 90px),740px)}
+  .of-zone{min-height:clamp(420px,calc(80vh - 140px),740px)}
   .of-body{padding:8px 14px 6px;gap:4px}
   .of-media{min-height:90px}
 }
 
 
 /* ===== LIVE badge: boro (bame) card er top e, title majhkhane thakbe ===== */
-.of-sec .sec-head{position:relative;min-height:2.2rem}
-.of-sec .of-live{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0}
+.of-sec .sec-head{position:relative}
+.of-sec .of-live{position:absolute;left:0;bottom:2px;margin:0}
 @media (max-width:900px){
-  .of-sec .sec-head{min-height:0}
-  .of-sec .of-live{position:static;transform:none;display:flex;width:max-content;margin:0 0 6px}
+    .of-sec .of-live{position:static;transform:none;display:flex;width:max-content;margin:0 0 6px}
 }
 
 /* ===== choto card er button: border nai, shadow nai ===== */
