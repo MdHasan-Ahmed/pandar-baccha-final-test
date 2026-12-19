@@ -214,7 +214,7 @@
         ${window.wishBtn ? window.wishBtn(p.id) : ""}
         ${out ? `<span class="tp-flag out">স্টক শেষ</span>` : `<span class="tp-flag">Best Selling</span>`}
         <a class="tp-thumb" href="${href}" aria-label="${esc(p.name)}" style="--tint:${p.tint}">
-          ${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">` : `<span aria-hidden="true">${p.emoji}</span>`}
+          ${im ? `<img class="tp-blur" src="${esc(im)}" alt="" aria-hidden="true" loading="lazy"><img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">` : `<span aria-hidden="true">${p.emoji}</span>`}
           ${save ? `<span class="tp-off"><b>${money(save)}</b><small>ছাড়</small></span>` : ""}
         </a>
         <div class="tp-info">

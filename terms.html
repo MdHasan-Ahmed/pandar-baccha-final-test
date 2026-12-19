@@ -69,21 +69,45 @@
   </div>
 
   <nav class="cat-nav" aria-label="Main menu">
-    <ul class="links">
-      <li><a href="index.html#home">Home</a></li>
-      <li><a href="shop.html">Shop All</a></li>
-      <li><a href="shop.html?cat=clothing">Clothing</a></li>
-      <li><a href="shop.html?cat=toys">Toys</a></li>
-      <li><a href="shop.html?cat=shoes">Shoes</a></li>
-      <li><a href="shop.html?cat=bags">Bags</a></li>
-      <li><a href="shop.html?cat=feeding">Feeding</a></li>
-      <li><a href="shop.html?cat=care">Care</a></li>
-      <li><a href="shop.html?cat=accessories">Accessories</a></li>
-      <li><a href="shop.html?cat=bedding">Bedding</a></li>
-      <li><a href="shop.html?cat=learning">Learning</a></li>
-      <li><a href="index.html#offer-zone">Offer Zone</a></li>
-      <li><a href="index.html#combo-offer">Combo Offer</a></li>
-    </ul>
+    <button class="cn-all" id="catAll" type="button" aria-expanded="false" aria-controls="catPanel" aria-label="All categories">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span>All</span>
+    </button>
+    <div class="links-wrap">
+      <ul class="links">
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#offer-zone">Offer Zone</a></li>
+        <li><a href="index.html#combo-offer">Combo Offer</a></li>
+        <li><a href="shop.html">Shop All</a></li>
+        <li><a href="shop.html?cat=clothing">Clothing</a></li>
+        <li><a href="shop.html?cat=toys">Toys</a></li>
+        <li><a href="shop.html?cat=shoes">Shoes</a></li>
+        <li><a href="shop.html?cat=bags">Bags</a></li>
+        <li><a href="shop.html?cat=feeding">Feeding</a></li>
+        <li><a href="shop.html?cat=care">Care</a></li>
+        <li><a href="shop.html?cat=accessories">Accessories</a></li>
+        <li><a href="shop.html?cat=bedding">Bedding</a></li>
+        <li><a href="shop.html?cat=learning">Learning</a></li>
+      </ul>
+    </div>
+    <!-- "All" button e tap korle shob category ekshathe (phone e) -->
+    <div class="cat-panel" id="catPanel" hidden>
+      <ul class="cp-list">
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#offer-zone">Offer Zone</a></li>
+        <li><a href="index.html#combo-offer">Combo Offer</a></li>
+        <li><a href="shop.html">Shop All</a></li>
+        <li><a href="shop.html?cat=clothing">Clothing</a></li>
+        <li><a href="shop.html?cat=toys">Toys</a></li>
+        <li><a href="shop.html?cat=shoes">Shoes</a></li>
+        <li><a href="shop.html?cat=bags">Bags</a></li>
+        <li><a href="shop.html?cat=feeding">Feeding</a></li>
+        <li><a href="shop.html?cat=care">Care</a></li>
+        <li><a href="shop.html?cat=accessories">Accessories</a></li>
+        <li><a href="shop.html?cat=bedding">Bedding</a></li>
+        <li><a href="shop.html?cat=learning">Learning</a></li>
+      </ul>
+    </div>
   </nav>
 
   <header class="legal-head">

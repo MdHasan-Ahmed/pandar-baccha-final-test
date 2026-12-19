@@ -11,7 +11,7 @@
   const page = fileOf(location.pathname);
 
   // ===== Active link in the sticky menu (follows the category on shop.html) =====
-  const links = document.querySelectorAll(".links a");
+  const links = document.querySelectorAll(".links a, .cat-panel a");
   window.setNavActive = function (cat) {
     const current = cat || new URLSearchParams(location.search).get("cat") || "all";
     links.forEach((a) => {
@@ -30,6 +30,38 @@
   };
   window.setNavActive();
   window.addEventListener("hashchange", () => window.setNavActive());
+
+  // ===== Menu strip: right/left fade hint (aro item ache bujhate) =====
+  const strip = $(".links"), stripWrap = $(".links-wrap");
+  function drawFade() {
+    if (!strip || !stripWrap) return;
+    const max = strip.scrollWidth - strip.clientWidth;
+    stripWrap.classList.toggle("can-left", strip.scrollLeft > 4);
+    stripWrap.classList.toggle("can-right", strip.scrollLeft < max - 4);
+  }
+  if (strip) {
+    strip.addEventListener("scroll", drawFade, { passive: true });
+    window.addEventListener("resize", drawFade);
+    window.addEventListener("load", drawFade);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawFade);
+    drawFade();
+  }
+
+  // ===== "All" button: shob category ekshathe (phone e) =====
+  const allBtn = $("#catAll"), catPanel = $("#catPanel");
+  if (allBtn && catPanel) {
+    const setPanel = (open) => {
+      catPanel.hidden = !open;
+      allBtn.setAttribute("aria-expanded", String(open));
+      allBtn.classList.toggle("on", open);
+    };
+    allBtn.addEventListener("click", () => setPanel(catPanel.hidden));
+    catPanel.addEventListener("click", (e) => { if (e.target.closest("a")) setPanel(false); });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".cat-nav")) setPanel(false); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !catPanel.hidden) { setPanel(false); allBtn.focus(); }
+    });
+  }
 
   // ===== Highlight the header icon of the current page =====
   document.querySelectorAll(".top-actions a[data-page]").forEach((a) => {

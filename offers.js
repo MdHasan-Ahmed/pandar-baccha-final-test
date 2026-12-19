@@ -33,7 +33,10 @@ function initZone(CFG) {
   // ---- Settings -----------------------------------------------------
   const SLIDE_MS = 5500;          // boro card koto millisecond por por bodlabe
   const CHECKOUT_URL = "checkout.html";
-  const MAX_MINI = 6;             // daane choto card koyta (2 column x 3 row)
+  const MAX_MINI = 6;             // computer e choto card koyta (2 column x 3 row)
+  // Offer Zone o Combo Offer, dui jaygay-i: phone (767px porjonto) e 2 ta, tablet/choto laptop (768-1199px) e 3 ta, computer (1200px+) e 6 ta choto card.
+  const mqPhone = window.matchMedia("(max-width:767px)"), mqTab = window.matchMedia("(max-width:1199px)");
+  const maxMini = () => mqPhone.matches ? 2 : mqTab.matches ? 3 : MAX_MINI;
   const DEFAULT_FLAG = CFG.flag;
   // Layout shobsomoy same thake: 1 ta boro + 6 ta choto card (mot 7). Chalu offer kom hole baki jayga "Coming Soon" card diye bhore dei.
   // Na chaile: false (tahole shudhu Sheet er offer gulo-i dekhabe, offer na thakle section lukiye thakbe)
@@ -248,7 +251,7 @@ function initZone(CFG) {
   }
   function miniHTML(o, idx) {
     const p = o.p, im = img(p), pc = off(p);
-    const pic = `${o.combo ? comboPic(o, true) : im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
+    const pic = `${o.combo ? comboPic(o, true) : im ? `<img class="of-blur" src="${esc(im)}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
           ${!o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}`;
     const tint = `--tint:${esc(p.tint || "#fbf5d7")}`;
     // Coming Soon card: click hoy na, button o nai
@@ -311,7 +314,7 @@ function initZone(CFG) {
     const b = bigList(), out = [];
     for (let k = 1; k < b.length; k++) out.push({ o: b[(cur + k) % b.length], idx: (cur + k) % b.length });
     items.filter((o) => o.soon && !b.includes(o)).forEach((o) => out.push({ o, idx: -1 }));
-    const minis = out.slice(0, MAX_MINI);
+    const minis = out.slice(0, maxMini());
     zone.className = "of-zone s" + minis.length + (allSoon() ? " all-soon" : "");
     smallsEl.innerHTML = minis.map((m) => miniHTML(m.o, m.idx)).join("");
   }
@@ -384,7 +387,7 @@ function initZone(CFG) {
 
     ctl.hidden = bigList().length < 2 || soonAll;
     allEl.hidden = !open;
-    moreBox.hidden = soonAll || (list.length <= 1 + MAX_MINI && !open);
+    moreBox.hidden = soonAll || (list.length <= 1 + maxMini() && !open);
     moreBtn.setAttribute("aria-expanded", String(open));
     moreBtn.firstChild.nodeValue = open ? CFG.hideText + " " : CFG.moreText + " ";
     show(cur, 1, true);
@@ -398,6 +401,10 @@ function initZone(CFG) {
     if (flip && !pending) { pending = true; setTimeout(() => { pending = false; render(); }, 400); }
   }
   setInterval(() => { if (!document.hidden && !sec.hidden) tick(); }, 1000);
+
+  // Screen er size bodlale (jemon phone ghurale) choto card er shonkha abar thik kori
+  const onSize = () => { if (loaded) render(); };
+  [mqPhone, mqTab].forEach((m) => (m.addEventListener ? m.addEventListener("change", onSize) : m.addListener(onSize)));
 
   // ---------- events ----------
   prevBtn.addEventListener("click", () => go(-1));

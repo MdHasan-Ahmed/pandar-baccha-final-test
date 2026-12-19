@@ -378,3 +378,107 @@
 .of-mini:hover .mp-track{animation-play-state:paused}
 @keyframes mpScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.of-mini .mp-track{animation:none}}
+
+
+/* ===== Combo Offer er choto card (phone): chhobi puro card er height jure, opor-niche kono faka/background nei =====
+   Chhobi "cover" (ager moto), kintu chhobir column boro (46%), tai chhobi ar kam kate. Info ektu chhoto jayga pay,
+   tai button duto-o ektu chhoto kora, jeno ek line e thake. Shudhu #combo-offer, Offer Zone ager moto. */
+@media (max-width:640px){
+  #combo-offer .of-mini .m-img{flex-basis:46%}
+  #combo-offer .of-mini .actions .btn,#combo-offer .of-mini .actions .btn.r{padding:6px 8px;font-size:.82rem}
+}
+
+
+/* ===== Tablet (641px-900px): boro card baame (uporer theke niche), choto card gulo daane ek column e =====
+   (phone e ager moto: opore boro card, tar niche choto card. Computer e ager moto.) */
+@media (min-width:641px) and (max-width:900px){
+  .of-zone.s1,.of-zone.s2,.of-zone.s3,.of-zone.s4{grid-template-columns:1.15fr 1fr}
+  .of-zone.s1{grid-template-rows:auto}
+  .of-zone.s2{grid-template-rows:repeat(2,auto)}
+  .of-zone.s3{grid-template-rows:repeat(3,auto)}
+  .of-zone.s4{grid-template-rows:repeat(4,auto)}
+  .of-zone.s1 .of-big,.of-zone.s2 .of-big,.of-zone.s3 .of-big,.of-zone.s4 .of-big{grid-column:1;grid-row:1 / -1}
+  .of-zone .of-mini{grid-column:2}
+  .of-big .of-media{flex:1 1 auto;aspect-ratio:auto;min-height:260px}   /* boro chhobi baki lomba jayga bhore dey */
+  /* daane column chhoto, tai choto card er button ektu chhoto */
+  .of-zone .of-mini .actions .btn,.of-zone .of-mini .actions .btn.r{padding:6px 10px;font-size:.85rem}
+}
+
+
+/* =====================================================================================
+   OFFER ZONE + COMBO OFFER: choto card er break point (.of-sec = dui section-i)
+   Small Mobile (<=374) / Mobile (375-575) / Large Mobile (576-767):
+        opore boro card, niche choto 2 ta card (ek column)
+   Tablet (768-991) / Small Laptop (992-1199):
+        bame boro card, daane choto 3 ta card (chhobi bame 1:1, info daane)
+   Desktop (1200-1399) / Large (1400-1599) / XL (1600+):
+        ager moto (boro card bame, daane 2 column x 3 row)
+   Choto card er chhobi: 1:1 box, kokhono kete jabe na (contain). Box er baki jayga e chhobir-i blur copy,
+   tai card er background kokhono dekha jay na. Chhobir pashe baki puro jayga info.
+   JS (offers.js maxMini): <=767 e 2 ta, 768-1199 e 3 ta, 1200+ e 6 ta choto card.
+   ===================================================================================== */
+
+/* ---- sob screen: choto card er chhobi 1:1, pura height jure, contain + blur ---- */
+.of-sec .of-mini .m-img{flex:0 0 auto;align-self:stretch;aspect-ratio:1 / 1;max-width:50%;min-height:0;height:auto;background:var(--tint,#fbf5d7)}
+.of-sec .of-mini .m-img img:not(.of-blur){object-fit:contain;transform:none}
+.of-sec .of-mini:hover .m-img img{transform:none}
+.of-sec .of-mini .m-img .of-blur{inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);object-fit:cover;filter:blur(14px) saturate(1.1);opacity:.95;pointer-events:none}
+.of-sec .of-mini .m-img .of-collage{background:#fff}
+.of-sec .of-mini .m-info{flex:1 1 0;min-width:0}
+
+/* ---- Small Mobile / Mobile / Large Mobile (<=767): boro card opore, niche choto 2 ta ---- */
+@media (max-width:767px){
+  .of-sec .of-zone,.of-sec .of-zone.s0,.of-sec .of-zone.s1,.of-sec .of-zone.s2,.of-sec .of-zone.s3,.of-sec .of-zone.s4,.of-sec .of-zone.s5,.of-sec .of-zone.s6{
+    grid-template-columns:1fr;grid-template-rows:auto;min-height:0}
+  .of-sec .of-zone .of-big{grid-column:1;grid-row:auto}
+  .of-sec .of-zone .of-mini{grid-column:1;grid-row:auto;min-height:150px;border-radius:var(--radius)}
+  .of-sec .of-big{border-radius:var(--radius)}
+  .of-sec .of-media{flex:none;aspect-ratio:1 / .7;min-height:0}
+  .of-sec .of-mini .m-info,.of-sec .of-mini:not(.is-soon) .m-info{padding:8px 12px}
+  /* info bame (chhobir pashe), button gulo pura width */
+  .of-sec .of-mini .m-info,.of-sec .of-mini.is-soon .m-info{align-items:flex-start;text-align:left}
+  .of-sec .of-mini .m-name,.of-sec .of-mini .m-timer{text-align:left}
+  .of-sec .of-mini .m-price{justify-content:flex-start}
+  .of-sec .of-mini .actions{justify-content:stretch;width:100%;gap:6px}
+  .of-sec .of-mini .actions .btn,.of-sec .of-mini .actions .btn.r{flex:1 1 auto;text-align:center;padding:6px 8px;font-size:.82rem}
+}
+/* Small Mobile (<=374): button upore-niche */
+@media (max-width:374px){
+  .of-sec .of-mini .actions{flex-direction:column}
+  .of-sec .of-mini .actions .btn,.of-sec .of-mini .actions .btn.r{flex:0 0 auto;width:100%}
+}
+
+/* ---- Tablet (768-991) + Small Laptop (992-1199): bame boro card, daane choto 3 ta ---- */
+@media (min-width:768px) and (max-width:1199px){
+  .of-sec .of-zone,.of-sec .of-zone.s1,.of-sec .of-zone.s2,.of-sec .of-zone.s3,.of-sec .of-zone.s4,.of-sec .of-zone.s5,.of-sec .of-zone.s6{
+    --of-r:12px;grid-template-columns:1.1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));
+    min-height:clamp(540px,calc(80vh - 120px),700px)}
+  .of-sec .of-zone.s0{grid-template-columns:1fr;grid-template-rows:auto;min-height:0}
+  .of-sec .of-zone .of-big{grid-column:1;grid-row:1 / -1;border-radius:var(--of-r) 0 0 var(--of-r)}
+  .of-sec .of-zone.s0 .of-big{border-radius:var(--of-r)}
+  .of-sec .of-zone .of-mini{grid-column:2;grid-row:auto;min-height:0;border-radius:0}
+  .of-sec .of-zone .of-mini:first-child{border-top-right-radius:var(--of-r)}
+  .of-sec .of-zone .of-mini:last-child{border-bottom-right-radius:var(--of-r)}
+  .of-sec .of-media{flex:1 1 0;aspect-ratio:auto;min-height:110px}
+  /* info chhobir pashe bame, button upore-niche pura width (card soru) */
+  .of-sec .of-mini .m-info,.of-sec .of-mini:not(.is-soon) .m-info{padding:8px 10px;align-items:flex-start;text-align:left}
+  .of-sec .of-mini.is-soon .m-info{align-items:flex-start}
+  .of-sec .of-mini .m-name,.of-sec .of-mini .m-timer{text-align:left}
+  .of-sec .of-mini .m-price{justify-content:flex-start}
+  .of-sec .of-mini .actions{flex-direction:column;justify-content:stretch;width:100%;gap:5px}
+  .of-sec .of-mini .actions .btn,.of-sec .of-mini .actions .btn.r{flex:0 0 auto;width:100%;text-align:center;padding:5px 8px;font-size:.84rem}
+}
+
+/* ---- Desktop (1200+): ager layout. Shudhu chhobi 1:1 + info baki jayga ---- */
+@media (min-width:1200px){
+  .of-sec .of-mini .actions .btn,.of-sec .of-mini .actions .btn.r{padding:6px 12px;font-size:.88rem}
+}
+
+
+/* ===== Combo Offer choto card: 1200px - 1500px e button pashapashi (Add to cart + Buy now ek line e) ===== */
+@media (min-width:1200px) and (max-width:1500px){
+  #combo-offer .of-mini .m-img{max-width:42%}
+  #combo-offer .of-mini .m-info{padding:7px 10px}
+  #combo-offer .of-mini .actions{flex-direction:row;flex-wrap:nowrap;width:100%;gap:4px}
+  #combo-offer .of-mini .actions .btn,#combo-offer .of-mini .actions .btn.r{flex:1 1 0;min-width:0;width:auto;white-space:nowrap;text-align:center;padding:6px 4px;font-size:clamp(.72rem,.75vw + .1rem,.86rem)}
+}

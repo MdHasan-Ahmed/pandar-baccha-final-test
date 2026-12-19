@@ -61,6 +61,11 @@
 .sl-slider.prod{--pv:4;--gap:26px}
 @media (max-width:1100px){.sl-slider.prod{--pv:2}}
 @media (max-width:560px){.sl-slider.prod{--gap:14px}}
+/* 1101-1199px: 4 ta card chhoto hoye jay, tai Add to cart / Buy now pashapashi na rekhe upore-niche (Buy now kete jaoya thekano) */
+@media (min-width:1101px) and (max-width:1199px){
+  .sl-slider.prod .card .actions{grid-template-columns:1fr}
+  .sl-slider.prod .card .actions .btn{padding:8px 10px}
+}
 
 /* Customer Review */
 .sl-wrap{position:relative}
@@ -410,4 +415,85 @@
 @media (max-width:640px){
   .bs-sl.has-nav{display:flex}
   .bs-sl.has-nav .sl-nav.prev,.bs-sl.has-nav .sl-nav.next{left:auto;right:auto}
+}
+
+
+/* ===== Phone/tablet hero order: upore chhobi, tar niche Explore button, tar niche lekha =====
+   (computer e ager moto: baam e lekha, daan e chhobi. Shudhu 900px ba tar chhoto screen e) */
+@media (max-width:900px){
+  .hero{gap:14px;padding-top:10px}   /* chhobir opore ager 70px faka chhilo, ekhon 10px */
+  .hero > div:first-child{display:contents}   /* h1, p, button ke grid er nijoshho item banay, tai order thik kora jay */
+  .hero .kids{order:1}
+  .hero .btn{order:2;justify-self:center}
+  .hero h1{order:3;margin:10px 0 0;text-align:center}
+  .hero p{order:4;margin:0 auto;text-align:center}
+}
+
+
+/* ===== Phone: Best Seller card = Offer Zone er choto card er moto (chhobi bame ~38%, info daane right-align, compact) =====
+   Card chhoto/compact hole chhobir box prai chowkona hoy, tai puro chhobi dekha jay (Offer Zone choto card e jemon). */
+@media (max-width:640px){
+  .tp-card{grid-template-columns:38% 1fr;gap:0;padding:0;min-height:150px}
+  .tp-thumb{min-height:0;align-self:stretch}
+  .tp-thumb img{object-fit:cover;object-position:center}            /* Offer Zone er moto: chhobi puro box bhore, opor-niche kono faka/background thakbe na */
+  .tp-info{padding:8px 12px;gap:3px;justify-content:flex-start;align-items:flex-end;text-align:right}
+  .tp-info .name{font-size:.95rem;line-height:1.25;text-align:right;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .tp-price{justify-content:flex-end;flex-wrap:wrap;gap:2px 8px}
+  .tp-price span{font-size:1.05rem}
+  .tp-price s{font-size:.85rem}
+  .tp-card .actions{margin-top:auto;padding-top:4px;gap:5px;justify-content:flex-end}
+  .tp-card .actions .btn{padding:6px 12px;font-size:.9rem;white-space:nowrap}
+  .tp-flag{top:0;left:0;right:auto;font-size:.7rem;padding:2px 8px}  /* "Best Selling" chobir bame upore */
+  .tp-card .wish-btn{top:auto;bottom:8px;left:8px}                    /* heart chobir bame niche */
+}
+
+
+/* =====================================================================================
+   BEST SELLER card: chhobi 1:1 box, puro chhobi dekha jabe (kete jabe na)
+   - Thumb box chowkona (1:1). Chhobi "contain", tai puro dekha jay.
+   - Box er baki jayga e chhobir-i blur copy (tp-blur), tai card er background kokhono dekha jay na.
+   - Design ager moto: chhobi bame, tothyo daane. Shudhu size break point onujayi thik kora.
+   Break point: Small Mobile <=374 / Mobile 375-575 / Large Mobile 576-767 / Tablet 768-991 /
+                Small Laptop 992-1199 / Desktop 1200+
+   ===================================================================================== */
+.tp-thumb{min-height:0;aspect-ratio:1 / 1;background:var(--tint,#fbf5d7)}
+.tp-thumb img:not(.tp-blur){object-fit:contain;transform:none}
+.tp-card:hover .tp-thumb img{transform:none}
+.tp-thumb .tp-blur{inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);object-fit:cover;filter:blur(14px) saturate(1.1);opacity:.95;pointer-events:none}
+
+/* Desktop (1200+) ar Small Laptop (992-1199): 2 ta card pashapashi. Chhobir column 38%, boro screen e 240px er beshi na */
+.tp-card{grid-template-columns:clamp(140px,38%,240px) 1fr}
+
+/* Tablet (768-991) o Large Mobile (576-767): 1 ta card ek line e, chhobi 200px chowkona, baki info */
+@media (max-width:991px){
+  .tp-card{grid-template-columns:clamp(140px,34%,220px) 1fr}
+}
+
+/* Mobile (375-575) ar Small Mobile (<=374): chhobi bame chowkona, info daane (ager design) */
+@media (max-width:575px){
+  .tp-card{grid-template-columns:clamp(110px,38%,150px) 1fr;min-height:0;gap:0}
+  .tp-thumb{min-height:0}
+  .tp-thumb img:not(.tp-blur){object-fit:contain}
+}
+@media (max-width:374px){
+  .tp-card{grid-template-columns:104px 1fr}
+  .tp-card .actions{flex-direction:column;align-items:stretch}
+  .tp-card .actions .btn{width:100%;text-align:center}
+}
+
+
+/* ===== Best Seller: 1001px - 1249px e chhobi bame, tothyo daane right-align ===== */
+@media (min-width:1001px) and (max-width:1249px){
+  .tp-info{align-items:flex-end;text-align:right}
+  .tp-info .name{text-align:right}
+  .tp-price{justify-content:flex-end;flex-wrap:wrap}
+  .tp-card .actions{justify-content:flex-end}
+}
+
+/* ===== Best Seller: 1001px - 1080px e button choto, jate Add to cart kete na jay ===== */
+@media (min-width:1001px) and (max-width:1080px){
+  .tp-card{gap:12px;padding-right:14px}
+  .tp-card .actions{gap:6px}
+  .tp-card .actions .btn{padding:6px 10px;font-size:.82rem;white-space:nowrap}
+  .tp-card .actions.single .btn{padding:6px 14px}
 }
