@@ -55,6 +55,7 @@ function setup() {
   sheet_(CONFIG.SHEET_MESSAGES, MSG_HEADERS);
   sheet_(CONFIG.SHEET_REVIEWS, REVIEW_HEADERS);
   sheet_(CONFIG.SHEET_CUSTOMERS, CUSTOMER_HEADERS);
+  setupVariants();
   couponSetup_();
   secret_();
   UrlFetchApp.fetch(CONFIG.SITE_URL, { muteHttpExceptions: true });
@@ -343,6 +344,18 @@ function validateOrder_(d, products, sold, cfg) {
     });
   }
 
+  // Variant stock check: product e Variants tab er row thakle prottek rong x size er alada stock
+  const wantedV = {};
+  lines.forEach((l) => { const k = l.id + "|" + l.color + "|" + l.size; wantedV[k] = (wantedV[k] || 0) + l.qty; });
+  for (const k in wantedV) {
+    const p = byId[k.split("|")[0]];
+    if (!p || !Array.isArray(p.variants) || !p.variants.length) continue;
+    const parts = k.split("|");
+    const v = p.variants.find((x) => x.color === parts[1] && x.size === parts[2]);
+    const left = v ? v.stock - (Number(sold[k]) || 0) : 0;
+    if (wantedV[k] > left) return { ok: false, error: "stock", product: p.name };
+  }
+
   // Stock check (server er sold hishab diye)
   for (const id in wanted) {
     const p = byId[id];
@@ -409,7 +422,10 @@ function soldMap_(fresh, book) {
     oSheet.getDataRange().getValues().slice(1).forEach((r) => { status[String(r[1])] = String(r[13]).trim(); });
     iSheet.getDataRange().getValues().slice(1).forEach((r) => {
       if (CANCELLED.includes(status[String(r[0])])) return;
-      map[r[1]] = (map[r[1]] || 0) + Number(r[5] || 0);
+      const q = Number(r[5] || 0);
+      map[r[1]] = (map[r[1]] || 0) + q;
+      const vk = r[1] + "|" + String(r[3]).trim() + "|" + String(r[4]).trim();   // rong x size er alada hishab
+      map[vk] = (map[vk] || 0) + q;
     });
   }
   cache.put("sold_map", JSON.stringify(map), 60);
@@ -426,6 +442,9 @@ function updateBaki(book) {
   const head = values.shift().map((h) => h.trim().toLowerCase());
   const idCol = head.indexOf("id"), stockCol = head.indexOf("stock");
   if (idCol < 0 || stockCol < 0) return;
+  const sold = soldMap_(true, ssheet);
+  try { updateVariantBaki_(ssheet, sold); } catch (err) { console.error(err); }
+  const vmap = sheetVariants_(ssheet);           // Variants thakle product er stock = combination gulor jog
   let col = head.indexOf("baki");
   if (col < 0) {                                  // column na thakle sheshe toiri kore
     col = head.length;
@@ -436,9 +455,10 @@ function updateBaki(book) {
     const s = String(v).replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[,\s]/g, "");
     return s === "" || isNaN(s) ? null : Number(s);
   };
-  const sold = soldMap_(true, ssheet);
   const out = values.map((r) => {
-    const id = num(r[idCol]), stock = num(r[stockCol]);
+    const id = num(r[idCol]);
+    const vs = vmap[id];
+    const stock = vs && vs.length ? vs.reduce((t, x) => t + x.stock, 0) : num(r[stockCol]);
     return [id === null || stock === null ? "" : Math.max(0, stock - (sold[id] || 0))];
   });
   sh.getRange(2, col + 1, out.length, 1).setNumberFormat("0").setValues(out);
@@ -447,7 +467,7 @@ function updateBaki(book) {
 /** Sheet e hate kichu bodlale (Status, stock) baki nije nije update hoy */
 function onEdit(e) {
   const name = e.range.getSheet().getName();
-  if (name === CONFIG.SHEET_ORDERS || name === CONFIG.SHEET_ITEMS || name === "Products") updateBaki(e.source);
+  if (name === CONFIG.SHEET_ORDERS || name === CONFIG.SHEET_ITEMS || name === "Products" || name === "Variants") updateBaki(e.source);
 }
 
 // ---------------------------------------------------------------- site data (price, stock, fee)

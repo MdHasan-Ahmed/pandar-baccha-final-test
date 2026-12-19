@@ -66,6 +66,9 @@
 .vchip:hover{transform:scale(1.04);box-shadow:var(--soft)}
 .vchip[aria-pressed="true"]{background:var(--cha);color:#fff;box-shadow:var(--soft)}
 .vchip:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.vchip:disabled,.vchip.out{opacity:.45;text-decoration:line-through;cursor:not-allowed;transform:none;box-shadow:none}
+.vchip:disabled:hover{transform:none}
+.pd-stock[hidden]{display:none}
 .pd-stock.low{color:var(--red)}
 
 /* Trust list */

@@ -1,0 +1,42 @@
+RONG x SIZE ALADA STOCK (Variants tab)
+======================================
+
+Ki hoy:
+  Prottek rong + size (ba boyosh) er alada stock thake. Jemon:
+    সাদা + ০–৬ মাস = 5 ta,  সাদা + ৬–১২ মাস = 0 (শেষ),  হলুদ + ০–৬ মাস = 12 ta
+  Customer jei combination bachbe, shetar stock dekhabe. Stock shesh hole oi button
+  disable hoye jabe. Order korle shudhu oi combination er stock kombe.
+
+PART 1: Apps Script e code boshano (ekbar)
+------------------------------------------
+1. Apps Script editor e ei file gulo update koro (purono gulo replace):
+     Code.gs, Products.gs   (purono file e paste)
+   Ar notun file toiri koro:  Variants.gs  (File > New > Script, nam: Variants)
+2. Function dropdown theke  setupVariants  select kore Run koro.
+   -> Sheet e "Variants" naam e notun tab toiri hobe.
+3. Deploy > Manage deployments > pencil icon > Version: "New version" > Deploy.
+   (Same deployment, URL bodlabe na.)
+4. Website er file gulo GitHub e upload koro:
+     cart-core.js, cart.js, checkout.js, product-page.js, product.css
+
+PART 2: Variants tab e stock dewa
+---------------------------------
+Column:  product_id | rong | size | stock | baki
+  product_id  Products tab er id
+  rong        Products tab er "rong" column er lekha-r hubohu ek (jemon সাদা)
+  size        Products tab er "size" column er lekha-r hubohu ek (jemon ০–৬ মাস)
+  stock       ei combination e mot koyta ache (number). 0 = স্টক শেষ
+  baki        AUTO (stock - bikri). Eta likho na.
+
+Shortcut: je product e age thekei rong/size ache, tader shob combination ekbar-e
+boshate  generateVariants  function Run koro. Row gulo toiri hobe, stock khali thakbe,
+tumi shudhu stock e number boshao.
+
+Niyom:
+  - Je product er Variants e row ache, tar stock Variants theke ashe. Products tab er
+    "stock" column tar jonno gnore kora hoy (product er mot stock = shob combination er jog).
+  - Variants e na thaka combination = স্টক শেষ. stock khali thakle oi row gnore kora hoy.
+  - Je product e rong/size nai, ba Variants e row nai: ager moto Products tab er "stock" cholbe.
+  - Rong ba size shudhu ekta thakle (jemon shudhu size), arekta column khali rakho.
+  - Order "বাতিল" korle oi combination er stock ferot ashe.
+  - Sheet e bodlale site e 1 minute er moddhe update hoy.

@@ -12,6 +12,9 @@
   const colorsOf = (p) => (Array.isArray(p.colors) ? p.colors : []);
   const sizesOf = (p) => (Array.isArray(p.sizes) ? p.sizes : []);
   const hasOptions = (p) => colorsOf(p).length > 0 || sizesOf(p).length > 0;
+  // Variants tab (Sheet) theke: p.variants = [{color, size, stock}]. Thakle prottek rong x size er alada stock.
+  const variantsOf = (p) => (Array.isArray(p.variants) ? p.variants : []);
+  const hasVariants = (p) => variantsOf(p).length > 0;
 
   function keyOf(id, color, size) {
     const p = BY_ID[id];
@@ -54,6 +57,7 @@
     color = color || ""; size = size || "";
     if (color && !colorsOf(k.p).includes(color)) return 0;
     if (size && !sizesOf(k.p).includes(size)) return 0;
+    if (hasVariants(k.p) && selDone(k.p, color, size) && vRemaining(k.p, color, size) <= 0) return 0;   // ei rong x size er stock nai
     cart[i] = k.combo ? comboKey(k.id, k.combo.no, k.combo.set, color, size) : keyOf(k.id, color, size);
     write(cart); changed();
     return 1;
@@ -65,7 +69,7 @@
     if (!c.length && !s.length) return "";
     if (!l.combo && !needsOption(l)) return "";
     const sel = (kind, arr, cur, ph) => !arr.length ? "" :
-      `<select class="opt-sel${cur ? "" : " need"}" data-opt="${kind}" data-key="${escA(l.key)}" aria-label="${ph}"><option value="">${ph}</option>${arr.map((v) => `<option value="${escA(v)}"${v === cur ? " selected" : ""}>${escA(v)}</option>`).join("")}</select>`;
+      `<select class="opt-sel${cur ? "" : " need"}" data-opt="${kind}" data-key="${escA(l.key)}" aria-label="${ph}"><option value="">${ph}</option>${arr.map((v) => { const o = v !== cur && optionOut(l.p, kind, v, l); return `<option value="${escA(v)}"${v === cur ? " selected" : ""}${o ? " disabled" : ""}>${escA(v)}${o ? " (স্টক শেষ)" : ""}</option>`; }).join("")}</select>`;
     return `<div class="opt-row">${sel("color", c, l.color, "রঙ বাছুন")}${sel("size", s, l.size, "সাইজ বাছুন")}</div>`;
   }
   // dropdown bodlale eta call koro (change event e)
@@ -95,7 +99,31 @@
   }
   const isOut = (p) => remaining(p) <= 0;
   const countOf = (id) => read().filter((k) => parse(k).id === id).length;
-  const room = (p) => Math.max(0, Math.min(MAX_PER_PRODUCT, remaining(p)) - countOf(p.id));
+  // ---- Variant stock (rong x size) ----
+  // SOLD e "id|rong|size" key e alada bikri count ashe. Variants e na thaka combination = stock nai.
+  const countOfV = (id, c, s) => read().filter((k) => { const x = parse(k); return x && x.id === id && x.color === (c || "") && x.size === (s || ""); }).length;
+  const selDone = (p, c, s) => (!colorsOf(p).length || !!c) && (!sizesOf(p).length || !!s);
+  function vRemaining(p, color, size) {
+    const v = variantsOf(p).find((x) => x.color === (color || "") && x.size === (size || ""));
+    if (!v) return 0;
+    return Math.max(0, v.stock - (Number(SOLD[p.id + "|" + v.color + "|" + v.size]) || 0));
+  }
+  // Rong/size bachai hoye gele oi combination er baki, noile product er mot baki
+  function remainingFor(p, color, size) {
+    if (hasVariants(p) && selDone(p, color, size)) return vRemaining(p, color, size);
+    return remaining(p);
+  }
+  // Ekta rong ba size button ki disable hobe? (cur = ekhon ja bachai ache {color, size}). Onno option bachai thakle shei onujayi.
+  function optionOut(p, kind, value, cur) {
+    if (!hasVariants(p)) return false;
+    const other = kind === "color" ? "size" : "color", ov = (cur && cur[other]) || "";
+    return !variantsOf(p).some((v) => v[kind] === value && (!ov || v[other] === ov) && vRemaining(p, v.color, v.size) > 0);
+  }
+  function room(p, color, size) {
+    let r = Math.max(0, Math.min(MAX_PER_PRODUCT, remaining(p)) - countOf(p.id));
+    if (hasVariants(p) && selDone(p, color, size)) r = Math.min(r, Math.max(0, vRemaining(p, color, size) - countOfV(p.id, color, size)));
+    return r;
+  }
 
   function changed() {
     if (window.cartUI) window.cartUI.refresh();
@@ -104,7 +132,7 @@
   function add(key, n) {
     const k = parse(key);
     if (!k || !valid(key)) return 0;
-    const m = Math.max(0, Math.min(n || 1, room(k.p)));
+    const m = Math.max(0, Math.min(n || 1, room(k.p, k.color, k.size)));
     if (!m) return 0;
     const cart = read();
     for (let i = 0; i < m; i++) cart.push(String(key));
@@ -279,7 +307,7 @@
     MAX: MAX_PER_PRODUCT, BY_ID, colorsOf, sizesOf, hasOptions,
     setOption, applyOption, optionSelects, pending, needsOption,
     keyOf, parse, read, add, remove, removeSet, clear, lines, label,
-    remaining, isOut, room, loadStock,
+    remaining, isOut, room, loadStock, variantsOf, hasVariants, remainingFor, optionOut,
     setCombos, addCombo, priced, cancelled, ackCancelled, comboReady
   };
   loadStock();

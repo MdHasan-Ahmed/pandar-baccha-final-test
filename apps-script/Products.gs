@@ -83,6 +83,15 @@ function sheetProducts_() {
     list.push(p);
   });
 
+  // Variants tab: rong x size alada stock. Thakle product er mot stock = shob combination er jog.
+  const vmap = sheetVariants_();
+  list.forEach((p) => {
+    const v = vmap[p.id];
+    if (!v || !v.length) return;
+    p.variants = v;
+    p.stock = v.reduce((t, x) => t + x.stock, 0);
+  });
+
   props.setProperty("LAST_PRODUCT_ID", String(last));
   try { cache.put("sheet_products", JSON.stringify(list), 60); } catch (e) {}
   return list;

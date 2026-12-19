@@ -131,7 +131,7 @@ function render() {
 
         <div class="pd-buy">
           ${out ? `<p class="pd-stock out">এই মুহূর্তে স্টকে নেই</p>` : `
-          ${rem <= 5 ? `<p class="pd-stock low">মাত্র ${rem.toLocaleString("bn-BD")} টি বাকি আছে</p>` : ""}
+          <p class="pd-stock low" id="pdStock" aria-live="polite" hidden></p>
           <div class="pd-qty">
             <span>পরিমাণ</span>
             <div class="stepper">
@@ -188,17 +188,45 @@ function wire(p) {
     });
   }
 
+  // quantity (rong x size bachai thakle oi combination er stock onujayi)
+  const qVal = $("#qVal");
+  const maxQty = () => Math.max(1, Math.min(10, Store.room(p, sel.color, sel.size)));
+  const setQty = (n) => { sel.qty = Math.max(1, Math.min(n, maxQty())); if (qVal) qVal.textContent = sel.qty; };
+
+  // Stock shesh combination er button disable, "মাত্র N টি বাকি" message, quantity limit
+  function sync() {
+    const chips = document.querySelectorAll(".vchip");
+    for (let pass = 0; pass < 2; pass++) {              // bachai kora ta out hole sheta tule dei, tarpor onno row abar dekhi
+      chips.forEach((b) => {
+        const out = Store.optionOut(p, b.dataset.opt, b.dataset.v, sel);
+        b.disabled = out;
+        b.classList.toggle("out", out);
+        if (out && sel[b.dataset.opt] === b.dataset.v) sel[b.dataset.opt] = "";
+      });
+    }
+    chips.forEach((b) => {
+      b.setAttribute("aria-pressed", String(sel[b.dataset.opt] === b.dataset.v));
+      b.title = b.disabled ? "স্টক শেষ" : "";
+    });
+    const msg = $("#pdStock");
+    if (msg) {
+      const ready = !Store.hasVariants(p) || ((!Store.colorsOf(p).length || sel.color) && (!Store.sizesOf(p).length || sel.size));
+      const left = Store.remainingFor(p, sel.color, sel.size);
+      if (ready && left > 0 && left <= 5) { msg.textContent = "মাত্র " + left.toLocaleString("bn-BD") + " টি বাকি আছে"; msg.hidden = false; }
+      else msg.hidden = true;
+    }
+    setQty(sel.qty);
+  }
+
   // color / size chips
   document.querySelectorAll(".vchip").forEach((b) => b.addEventListener("click", () => {
+    if (b.disabled) return;
     sel[b.dataset.opt] = b.dataset.v;
-    document.querySelectorAll('.vchip[data-opt="' + b.dataset.opt + '"]').forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    sync();
   }));
 
-  // quantity
-  const qVal = $("#qVal");
-  const maxQty = () => Math.max(1, Math.min(10, Store.room(p)));
-  const setQty = (n) => { sel.qty = Math.max(1, Math.min(n, maxQty())); if (qVal) qVal.textContent = sel.qty; };
   setQty(sel.qty);
+  sync();
   if ($("#qMinus")) {
     $("#qMinus").addEventListener("click", () => setQty(sel.qty - 1));
     $("#qPlus").addEventListener("click", () => setQty(sel.qty + 1));

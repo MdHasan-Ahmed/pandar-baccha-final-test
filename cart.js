@@ -55,7 +55,7 @@
             ${o.combo ? `<button class="dc-x" type="button" data-act="dec" data-key="${esc(l.key)}" aria-label="${esc(p.name)} বাদ দিন (কম্বো ছাড় বাতিল হবে)" title="বাদ দিলে কম্বো ছাড় বাতিল হবে">বাদ</button>` : `<div class="d-qty">
               <button type="button" data-act="dec" data-key="${esc(l.key)}" aria-label="Decrease quantity">&minus;</button>
               <output>${l.qty}</output>
-              <button type="button" data-act="inc" data-key="${esc(l.key)}" aria-label="Increase quantity" ${Store.room(p) <= 0 ? "disabled" : ""}>+</button>
+              <button type="button" data-act="inc" data-key="${esc(l.key)}" aria-label="Increase quantity" ${Store.room(p, l.color, l.size) <= 0 ? "disabled" : ""}>+</button>
             </div>`}
           </div>
         </div>`;

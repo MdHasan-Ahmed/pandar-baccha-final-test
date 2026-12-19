@@ -317,9 +317,11 @@ form.addEventListener("submit", async (e) => {
   }
 
   if (Store.pending().length) { render(); return; }     // rong/size bachai nai
-  const perId = {};
-  Store.lines().forEach((l) => { perId[l.id] = (perId[l.id] || 0) + l.qty; });   // plain + combo line milie
-  const bad = Store.lines().find((l) => Store.isOut(l.p) || perId[l.id] > Store.remaining(l.p));
+  const perId = {}, perV = {};
+  const vk = (l) => l.id + "|" + l.color + "|" + l.size;
+  Store.lines().forEach((l) => { perId[l.id] = (perId[l.id] || 0) + l.qty; perV[vk(l)] = (perV[vk(l)] || 0) + l.qty; });   // plain + combo line milie
+  // product er mot stock, ar (Variants thakle) oi rong x size er stock, duto-i dekhi
+  const bad = Store.lines().find((l) => Store.isOut(l.p) || perId[l.id] > Store.remaining(l.p) || perV[vk(l)] > Store.remainingFor(l.p, l.color, l.size));
   if (bad) {
     formNote.textContent = "দুঃখিত, \"" + bad.p.name + "\" এর স্টক শেষ বা কম। কার্ট ঠিক করে আবার চেষ্টা করুন।";
     formNote.hidden = false;
