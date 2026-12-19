@@ -255,7 +255,15 @@
       const sec = box.closest(".home-sec");
       if (!list.length) { sec.hidden = true; if (box._sl) box._sl.stop(); return; }
       sec.hidden = false;
-      box.innerHTML = list.map(wide ? wideHTML : cardHTML).join("");
+      if (wide) {
+        // Best Seller: ager 2x2 design-i. Duto card ek column e (upore-niche), column gulo slide hoy.
+        // Tai 4 ta card (2 column) dekha jay, ar slide korle ek column kore sore, notun duto card dhoke.
+        const cols = [];
+        for (let i = 0; i < list.length; i += 2) cols.push(`<div class="tp-col">${list.slice(i, i + 2).map(wideHTML).join("")}</div>`);
+        box.innerHTML = cols.join("");
+      } else {
+        box.innerHTML = list.map(cardHTML).join("");
+      }
       if (box._sl) box._sl.refresh();
       const more = sec.querySelector("#bestMore");
       if (more) more.hidden = true;                 // sob product slider e ache, "See All" lagche na

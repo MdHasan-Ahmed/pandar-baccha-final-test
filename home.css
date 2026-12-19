@@ -396,16 +396,18 @@
   #best-seller .sec-head h2 em,#new-arrival .sec-head h2 em,#why-us .sec-head h2 em,#how-to-order .sec-head h2 em,#reviews .sec-head h2 em{margin-top:0}
 }
 
-/* Best Seller: 4 ta card ek sathe, auto ekta ekta kore slide. Tablet e 2 ta, phone e 1 ta */
-.sl-slider.wide{--pv:4;--gap:20px}
-@media (max-width:1100px){.sl-slider.wide{--pv:2}}
-@media (max-width:640px){.sl-slider.wide{--pv:1}}
+/* Best Seller: ager design e 4 ta card (2x2) dekha jay. 4 ta er beshi hole column kore smooth slide hoy */
+.sl-slider.wide{--pv:2;--gap:20px}
+@media (max-width:1000px){.sl-slider.wide{--pv:1}}
 .bs-sl .sl-track{transition:transform .8s cubic-bezier(.45,0,.2,1);will-change:transform}
-/* Desktop e 4 ta ek line e thakle card ta choto hoy, tai chhobi upore + tothyo niche (design/rong same) */
-@media (min-width:1101px){
-  .bs-sl .tp-card{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;padding:0}
-  .bs-sl .tp-thumb{min-height:210px}
-  .bs-sl .tp-info{padding:16px 18px 20px;justify-content:flex-start}
-  .bs-sl .tp-card .actions{gap:8px}
-  .bs-sl .tp-card .actions .btn{padding:7px 14px;font-size:.9rem}
+.tp-col{display:grid;grid-template-rows:1fr 1fr;gap:20px;min-width:0}
+.tp-col > .tp-card{align-self:stretch}
+.tp-col > .tp-card:only-child{align-self:start}
+/* Card er width ager moto purai thakbe: arrow gulo card er kinar e aadha baire thake */
+.bs-sl.has-nav{padding:0}
+.bs-sl .sl-nav.prev{left:-23px}
+.bs-sl .sl-nav.next{right:-23px}
+@media (max-width:640px){
+  .bs-sl.has-nav{display:flex}
+  .bs-sl.has-nav .sl-nav.prev,.bs-sl.has-nav .sl-nav.next{left:auto;right:auto}
 }
