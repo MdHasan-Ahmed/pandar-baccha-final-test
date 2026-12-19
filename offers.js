@@ -432,13 +432,14 @@ function initZone(CFG) {
     if (typeof SITE === "undefined" || !SITE.orderEndpoint) { fallback(); return; }
     try {
       const c = JSON.parse(sessionStorage.getItem(CFG.cache) || "null");
-      if (c && Date.now() - c.t < 60000 && Array.isArray(c.list)) { raw = c.list; loaded = true; render(); return; }
+      if (c && Date.now() - c.t < 60000 && Array.isArray(c.list)) { raw = c.list; loaded = true; if (CFG.combo && Store.setCombos) Store.setCombos(raw); render(); return; }
     } catch (e) {}
     fetch(SITE.orderEndpoint + "?action=" + CFG.action)
       .then((r) => r.json())
       .then((d) => {
         if (!d || !d.ok || !Array.isArray(d[CFG.key])) { fallback(); return; }
         raw = d[CFG.key]; loaded = true;
+        if (CFG.combo && Store.setCombos) Store.setCombos(raw);
         try { sessionStorage.setItem(CFG.cache, JSON.stringify({ t: Date.now(), list: raw })); } catch (e) {}
         render();
       })

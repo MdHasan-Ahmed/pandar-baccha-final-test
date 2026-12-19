@@ -431,3 +431,15 @@ body.no-scroll{overflow:hidden}
   .ss-btn{width:34px;height:34px}
   .links a{padding-top:8px;padding-bottom:8px}
 }
+
+/* ===== Combo group (cart drawer) ===== */
+.d-combo{background:#fff8ee;border:1.5px dashed #e8b98a;padding:8px;display:grid;gap:6px}
+.dc-head{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--cha)}
+.dc-head b{flex:1;min-width:0}
+.dc-head span{font-size:.8rem;color:var(--muted)}
+.dc-set,.dc-x{border:0;border-radius:8px;background:#fff;color:var(--red);font:700 .78rem "Noto Sans Bengali",sans-serif;padding:4px 9px;cursor:pointer;box-shadow:0 2px 8px rgba(99,70,58,.2)}
+.dc-set:focus-visible,.dc-x:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.d-combo .d-item{box-shadow:none;border:1px solid #f0e0cc}
+.d-item .unit s{opacity:.7;margin-right:4px}
+.dc-foot{font-size:.88rem;color:var(--green-d)}
+.dc-foot b{font-family:"Baloo 2",sans-serif}

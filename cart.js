@@ -39,35 +39,52 @@
   const itemsEl = document.getElementById("drawerItems");
   const totalEl = document.getElementById("drawerTotal");
 
+  function itemHTML(l, o) {
+    const p = l.p, lb = Store.label(l);
+    return `
+        <div class="d-item${o.combo ? " dc-row" : ""}">
+          <div class="th" style="--tint:${p.tint}" aria-hidden="true">${p.img ? `<img src="${esc(p.img)}" alt="">` : p.emoji}</div>
+          <div>
+            <p class="nm">${esc(p.name)}</p>
+            ${lb ? `<span class="var-label">${esc(lb)}</span>` : ""}
+            <span class="unit">${l.inCombo ? `<s>${money(l.regular)}</s> ` : ""}${money(l.unit)}</span>
+          </div>
+          <div class="side">
+            <span class="line">${money(l.unit * l.qty)}</span>
+            ${o.combo ? `<button class="dc-x" type="button" data-act="dec" data-key="${esc(l.key)}" aria-label="${esc(p.name)} বাদ দিন (কম্বো ছাড় বাতিল হবে)" title="বাদ দিলে কম্বো ছাড় বাতিল হবে">বাদ</button>` : `<div class="d-qty">
+              <button type="button" data-act="dec" data-key="${esc(l.key)}" aria-label="Decrease quantity">&minus;</button>
+              <output>${l.qty}</output>
+              <button type="button" data-act="inc" data-key="${esc(l.key)}" aria-label="Increase quantity" ${Store.room(p) <= 0 ? "disabled" : ""}>+</button>
+            </div>`}
+          </div>
+        </div>`;
+  }
+
   function render() {
-    const lines = Store.lines();
+    const pr = Store.priced(), lines = pr.lines;
     const n = lines.reduce((s, l) => s + l.qty, 0);
-    let total = 0;
+    const total = pr.subtotal;
+    const cmap = {}; pr.combos.forEach((c) => { cmap[c.no + "." + c.set] = c; });
+    const shown = {};
 
     floatBtn.hidden = n === 0;
     floatCount.textContent = n;
     floatLabel.textContent = n === 1 ? "Item" : "Items";
 
     itemsEl.innerHTML = lines.length ? lines.map((l) => {
-      const p = l.p;
-      total += p.price * l.qty;
-      const lb = Store.label(l);
+      const c = l.inCombo && l.combo ? cmap[l.combo.no + "." + l.combo.set] : null;
+      if (!c) return itemHTML(l, {});
+      const gk = c.no + "." + c.set;
+      if (shown[gk]) return "";                                   // combo er baki line gulo group er bhitore-i ache
+      shown[gk] = true;
       return `
-        <div class="d-item">
-          <div class="th" style="--tint:${p.tint}" aria-hidden="true">${p.img ? `<img src="${esc(p.img)}" alt="">` : p.emoji}</div>
-          <div>
-            <p class="nm">${esc(p.name)}</p>
-            ${lb ? `<span class="var-label">${esc(lb)}</span>` : ""}
-            <span class="unit">${money(p.price)}</span>
+        <div class="d-combo">
+          <div class="dc-head">
+            <b class="bn">🎁 ${esc(c.title || "কম্বো")}</b><span class="bn">সেট ${c.set}</span>
+            <button type="button" class="dc-set" data-act="rmset" data-set="${c.no}.${c.set}" aria-label="পুরো কম্বো সেট বাদ দিন">সেট বাদ</button>
           </div>
-          <div class="side">
-            <span class="line">${money(p.price * l.qty)}</span>
-            <div class="d-qty">
-              <button type="button" data-act="dec" data-key="${esc(l.key)}" aria-label="Decrease quantity">&minus;</button>
-              <output>${l.qty}</output>
-              <button type="button" data-act="inc" data-key="${esc(l.key)}" aria-label="Increase quantity" ${Store.room(p) <= 0 ? "disabled" : ""}>+</button>
-            </div>
-          </div>
+          ${lines.filter((x) => x.combo && x.combo.no === c.no && x.combo.set === c.set).map((x) => itemHTML(x, { combo: true })).join("")}
+          <div class="dc-foot bn">কম্বো ছাড়: সাশ্রয় <b>${money(c.save)}</b></div>
         </div>`;
     }).join("") : `<p class="drawer-empty">Your cart is empty</p>`;
 
@@ -75,6 +92,13 @@
     floatTotal.textContent = money(total);
     floatBtn.setAttribute("aria-label", "Open cart: " + n + (n === 1 ? " item, " : " items, ") + money(total));
     if (n === 0) close();
+  }
+
+  let toastT;
+  function toast(msg) {
+    const t = document.getElementById("toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
   let lastFocus = null;
@@ -116,8 +140,9 @@
   itemsEl.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
     const act = b.dataset.act, key = b.dataset.key;
+    if (act === "rmset") { const [no, set] = b.dataset.set.split("."); Store.removeSet(Number(no), Number(set)); return; }
     if (act === "inc") Store.add(key, 1);   // Store nijei cart refresh + event dey
-    else Store.remove(key);
+    else if (Store.remove(key)) toast("কম্বো ছাড় বাতিল হয়েছে, নিয়মিত দাম প্রযোজ্য");
     // render e button gulo notun hoy, tai focus ferot dilam
     const again = [...itemsEl.querySelectorAll("[data-act]")].find((x) => x.dataset.act === act && x.dataset.key === key && !x.disabled);
     if (again) again.focus();
@@ -126,6 +151,7 @@
   // Back button diye phire ashle abar ager cart dekhabe
   window.addEventListener("pageshow", render);
   document.addEventListener("stock:updated", render);
+  document.addEventListener("combos:updated", render);
 
   // Store ar onno script theke use korar jonno
   window.cartUI = { refresh: render, open: open };
