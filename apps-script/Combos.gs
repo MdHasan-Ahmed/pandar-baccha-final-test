@@ -185,6 +185,13 @@ function combosLive_() {
   return list;
 }
 
+/** Order nenar shomoy (Code.gs handleOrder_) combo verify korar jonno: cache chhara, ekhon chalu (live) ar error-chhara combo gulo. Stock Code.gs alada check kore. */
+function combosForOrder_() {
+  const now = Date.now();
+  return combosParsed_().filter((c) => !c.errors.length && c.state === "live" && c.status !== "ended" && !(c.end && now > c.end))
+    .map((c) => ({ no: c.no, title: c.title, ids: c.ids, price: c.price }));
+}
+
 /** Protit minute e (trigger): Start somoy ashle Paused -> Active, End somoy ashle -> Ended, ar Check column likhe dey (change hole-i) */
 function autoComboStatus() {
   const sh = ss_().getSheetByName("Combos");

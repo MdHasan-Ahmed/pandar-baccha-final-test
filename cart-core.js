@@ -117,15 +117,36 @@
     (Array.isArray(list) ? list : []).forEach((c) => {
       const no = Number(c && c.no), ids = ((c && c.ids) || []).map(Number).sort((a, b) => a - b);
       if (!no || ids.length < 2 || !(Number(c.price) > 0)) return;
-      d[no] = { no, title: String(c.title || ""), ids, price: Number(c.price), total: Number(c.total) || 0 };
+      d[no] = { no, title: String(c.title || ""), ids, price: Number(c.price), total: Number(c.total) || 0,
+        soon: c.state === "soon" && !(c.start && c.start <= Date.now()), end: Number(c.end) || 0 };
     });
     return d;
   }
   function setCombos(list) {
     DEFS = normDefs(list);
-    try { sessionStorage.setItem("comboDefs", JSON.stringify({ t: Date.now(), list: Object.values(DEFS) })); } catch (e) {}
+    try { sessionStorage.setItem("comboDefs", JSON.stringify({ t: Date.now(), list: (Array.isArray(list) ? list : []) })); } catch (e) {}
+    cleanOrphans();
     changed();
+    document.dispatchEvent(new CustomEvent("combos:updated"));
   }
+  const isLive = (d) => !!d && !d.soon && !(d.end && d.end <= Date.now());
+  // server theke notun list ashar por: jei set er combo ar chalu nai ba set adhura, tar tag fele regular kore dei
+  function cleanOrphans() {
+    const cart = read(); let ch = false;
+    const seen = {};
+    cart.forEach((k) => {
+      const x = parse(k); if (!x || !x.combo) return;
+      const gk = x.combo.no + "." + x.combo.set;
+      if (seen[gk]) return; seen[gk] = true;
+      if (setComplete(cart, x.combo.no, x.combo.set)) return;
+      const tag = "~c" + gk;
+      for (let j = 0; j < cart.length; j++) if (cart[j].endsWith(tag)) cart[j] = String(parse(cart[j]).id);
+      noteCancelled(x.combo.no); ch = true;
+    });
+    if (ch) write(cart);
+  }
+  // combo tag wala line er combo definition ekhono ashe ni (checkout e Confirm ater age dorkar)
+  const comboReady = () => read().every((k) => { const x = parse(k); return !x || !x.combo || !!DEFS[x.combo.no]; });
   function loadCombos() {
     let fresh = false;
     try {
@@ -141,7 +162,7 @@
   // cart e oi set er shob product thik ekbar kore ache ki na
   function setComplete(cart, no, set) {
     const d = DEFS[no];
-    if (!d) return false;
+    if (!isLive(d)) return false;
     const tag = "~c" + no + "." + set;
     const ids = cart.filter((k) => String(k).endsWith(tag)).map((k) => parse(k)).filter(Boolean).map((x) => x.id).sort((a, b) => a - b);
     return ids.length === d.ids.length && ids.every((x, i) => x === d.ids[i]);
@@ -150,7 +171,7 @@
     no = Number(no);
     const d = DEFS[no];
     const want = (ids || []).map(Number).sort((a, b) => a - b);
-    if (!d || want.length !== d.ids.length || !want.every((x, i) => x === d.ids[i])) return 0;
+    if (!isLive(d) || want.length !== d.ids.length || !want.every((x, i) => x === d.ids[i])) return 0;
     const ps = d.ids.map((id) => BY_ID[id]);
     if (ps.some((p) => !p || hasOptions(p) || room(p) < 1)) return 0;
     const cart = read(), used = {};
@@ -187,6 +208,7 @@
       const total = g.reduce((t, x) => t + x.p.price, 0);
       if (!(d.price < total)) return;                       // combo dam regular er cheye kom na hole combo dhorbo na
       let left = d.price;
+      g.sort((a, b) => a.id - b.id);                        // server o product id baro-hishab e bhag kore, tai ek-i fol
       g.forEach((x, i) => {
         x.unit = i === g.length - 1 ? left : Math.round((x.p.price * d.price) / total);
         left -= x.unit; x.inCombo = true;
@@ -222,7 +244,7 @@
     MAX: MAX_PER_PRODUCT, BY_ID, colorsOf, sizesOf, hasOptions,
     keyOf, parse, read, add, remove, removeSet, clear, lines, label,
     remaining, isOut, room, loadStock,
-    setCombos, addCombo, priced, cancelled, ackCancelled
+    setCombos, addCombo, priced, cancelled, ackCancelled, comboReady
   };
   loadStock();
   loadCombos();

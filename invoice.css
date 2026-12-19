@@ -96,3 +96,10 @@ table.items{width:100%;border-collapse:collapse;table-layout:auto}
   .stage{padding:0;overflow:visible}
   .sheet{box-shadow:none;width:100%;margin:0}
 }
+
+/* ===== Combo group (invoice) ===== */
+.items tr.cgroup td{background:#fff8ee;border-top:1.5px dashed #e8b98a;padding:7px 10px;font-size:.92rem;color:var(--cha2)}
+.items tr.cgroup .cg-set{margin-left:6px;font-size:.82rem;color:var(--cha)}
+.items tr.cgroup .cg-r{float:right}
+.items tr.crow td{background:#fffcf7}
+.items .was{opacity:.65;font-size:.85rem;margin-right:3px}

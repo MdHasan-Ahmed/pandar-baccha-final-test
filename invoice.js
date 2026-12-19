@@ -39,20 +39,41 @@
   $("#pNote").textContent = inv.pay === "cod" ? "পণ্য হাতে পেয়ে টাকা পরিশোধ করুন।" : "পেমেন্ট আমরা যাচাই করে নেব।";
 
   // ---- items (ছোট ছবি সহ, যতগুলোই পণ্য হোক) ----
-  $("#rows").innerHTML = inv.items.map((i) => {
+  // combo line (i.combo = combo no, i.set = set no): ek combo set er product gulo ekshathe group kore dekhai
+  const rowHTML = (i) => {
     const pic = i.img ? `<img src="${esc(i.img)}" alt="" crossorigin="anonymous">` : esc(i.emoji || "🎁");
-    return `<tr>
+    const was = i.combo && i.regular && i.regular !== i.price ? `<s class="was">${money(i.regular)}</s> ` : "";
+    return `<tr${i.combo ? ' class="crow"' : ""}>
       <td class="c-pic"><div class="pic" style="${i.img ? "" : "background:" + esc(i.tint || "#fbf5d7")}">${pic}</div></td>
       <td><span class="pn">${esc(i.name)}</span>${i.variant ? `<span class="pv">${esc(i.variant)}</span>` : ""}</td>
-      <td class="r">${money(i.price)}</td>
+      <td class="r">${was}${money(i.price)}</td>
       <td class="r">${esc(i.qty)}</td>
       <td class="r"><b>${money(i.price * i.qty)}</b></td>
     </tr>`;
+  };
+  const groups = {}, done = {};
+  inv.items.forEach((i) => { if (i.combo) (groups[i.combo + "." + i.set] = groups[i.combo + "." + i.set] || []).push(i); });
+  let comboSave = 0;
+  $("#rows").innerHTML = inv.items.map((i) => {
+    if (!i.combo) return rowHTML(i);
+    const gk = i.combo + "." + i.set;
+    if (done[gk]) return "";
+    done[gk] = true;
+    const g = groups[gk];
+    const paid = g.reduce((s, x) => s + x.price * x.qty, 0), reg = g.reduce((s, x) => s + (x.regular || x.price) * x.qty, 0);
+    const meta = (inv.combos || []).find((c) => c.no === i.combo && c.set === i.set) || {};
+    const save = Math.max(0, reg - paid);
+    comboSave += save;
+    return `<tr class="cgroup"><td colspan="5">
+        <b>🎁 ${esc(meta.title || "কম্বো " + i.combo)}</b> <span class="cg-set">সেট ${esc(i.set)}</span>
+        <span class="cg-r">কম্বো মূল্য <b>${money(paid)}</b>${save ? ` · সাশ্রয় <b>${money(save)}</b>` : ""}</span>
+      </td></tr>` + g.map(rowHTML).join("");
   }).join("");
   document.querySelectorAll("#rows img").forEach((im) => { im.onerror = () => { im.replaceWith(document.createTextNode("🎁")); }; });
 
   // ---- totals ----
   $("#tSub").textContent = money(inv.subtotal);
+  if (comboSave) { $("#tComboRow").hidden = false; $("#tCombo").textContent = money(comboSave); }
   if (inv.discount) { $("#tDiscRow").hidden = false; $("#tDiscLabel").textContent = "কুপন ছাড়" + (inv.coupon ? " (" + inv.coupon + ")" : ""); $("#tDisc").textContent = "-" + money(inv.discount); }
   $("#tFee").textContent = money(inv.fee);
   $("#tFeeLabel").textContent = "ডেলিভারি চার্জ (" + (AREA[inv.area] || "") + ")";

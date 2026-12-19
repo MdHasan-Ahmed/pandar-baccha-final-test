@@ -22,7 +22,7 @@ function toast(msg) {
 }
 
 const area = () => form.elements.area.value;
-const subtotal = () => Store.lines().reduce((s, l) => s + l.p.price * l.qty, 0);
+const subtotal = () => Store.priced().subtotal;   // combo thakle combo dam dhore
 
 // ---- Coupon: code gulo Google Sheet er "Coupons" tab e. Apply e server check kore, order e abar check hoy ----
 const COUPON_ON = !!(SITE.couponBox && ORDER_ENDPOINT);
@@ -72,32 +72,70 @@ $("#couponBox").hidden = !COUPON_ON;
 couponBtn.addEventListener("click", applyCoupon);
 couponIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } });
 
-function render() {
-  const lines = Store.lines();
-  emptyBox.hidden = lines.length > 0;
-  form.hidden = lines.length === 0;
-  if (!lines.length) return;
+// Combo er discount batil hole (ekhane ba cart drawer e bad dile) ei barta dekhay
+const COMBO_CANCEL_MSG = "কম্বো ছাড় বাতিল হয়েছে, নিয়মিত দাম প্রযোজ্য";
+let cancelShown = false;
+function comboNotice() {
+  if (Store.cancelled().length) { cancelShown = true; Store.ackCancelled(); }
+  const n = $("#comboNote");
+  n.textContent = "⚠ " + COMBO_CANCEL_MSG;
+  n.hidden = !cancelShown;
+}
 
-  itemsEl.innerHTML = lines.map((l) => {
-    const p = l.p, lb = Store.label(l);
-    return `
-      <div class="item">
+function itemHTML(l, inBox) {
+  const p = l.p, lb = Store.label(l);
+  return `
+      <div class="item${inBox ? " dc-row" : ""}">
         <div class="th" style="--tint:${p.tint}" aria-hidden="true">${p.img ? `<img src="${esc(p.img)}" alt="">` : p.emoji}</div>
         <div>
           <p class="nm">${esc(p.name)}</p>
           ${lb ? `<span class="var-label">${esc(lb)}</span>` : ""}
-          <span class="unit">${money(p.price)}</span>
+          <span class="unit">${l.inCombo ? `<s>${money(l.regular)}</s> ` : ""}${money(l.unit)}</span>
         </div>
         <div class="side">
-          <span class="line">${money(p.price * l.qty)}</span>
-          <div class="qty">
+          <span class="line">${money(l.unit * l.qty)}</span>
+          ${inBox ? `<button class="dc-x" type="button" data-act="dec" data-key="${esc(l.key)}" aria-label="${esc(p.name)} বাদ দিন (কম্বো ছাড় বাতিল হবে)" title="বাদ দিলে কম্বো ছাড় বাতিল হবে">বাদ</button>` : `<div class="qty">
             <button type="button" data-act="dec" data-key="${esc(l.key)}" aria-label="Decrease quantity">&minus;</button>
             <output>${l.qty}</output>
             <button type="button" data-act="inc" data-key="${esc(l.key)}" aria-label="Increase quantity">+</button>
-          </div>
+          </div>`}
         </div>
       </div>`;
+}
+
+function render() {
+  const pr = Store.priced(), lines = pr.lines;
+  comboNotice();
+  emptyBox.hidden = lines.length > 0;
+  form.hidden = lines.length === 0;
+  if (!lines.length) return;
+
+  const cmap = {}; pr.combos.forEach((c) => { cmap[c.no + "." + c.set] = c; });
+  const shown = {};
+  itemsEl.innerHTML = lines.map((l) => {
+    const c = l.inCombo && l.combo ? cmap[l.combo.no + "." + l.combo.set] : null;
+    if (!c) return itemHTML(l, false);
+    const gk = c.no + "." + c.set;
+    if (shown[gk]) return "";
+    shown[gk] = true;
+    return `
+      <div class="d-combo">
+        <div class="dc-head">
+          <b class="bn">🎁 ${esc(c.title || "কম্বো")}</b><span class="bn">সেট ${c.set}</span>
+          <button type="button" class="dc-set" data-act="rmset" data-set="${c.no}.${c.set}" aria-label="পুরো কম্বো সেট বাদ দিন">সেট বাদ</button>
+        </div>
+        ${lines.filter((x) => x.combo && x.combo.no === c.no && x.combo.set === c.set).map((x) => itemHTML(x, true)).join("")}
+        <div class="dc-foot bn">কম্বো ছাড়: সাশ্রয় <b>${money(c.save)}</b></div>
+      </div>`;
   }).join("");
+
+  $("#comboRow").hidden = !pr.saved;
+  if (pr.saved) $("#comboSave").textContent = money(pr.saved);
+  // combo definition ekhono ashe ni hole Confirm kichukkhon bondho (noile vul dam jete pare)
+  const ready = Store.comboReady();
+  form.querySelector(".confirm").disabled = !ready;
+  if (!ready) { formNote.textContent = "কম্বোর দাম যাচাই হচ্ছে, একটু অপেক্ষা করুন..."; formNote.hidden = false; }
+  else if (formNote.textContent.startsWith("কম্বোর দাম যাচাই")) formNote.hidden = true;
 
   const sub = subtotal(), fee = DELIVERY[area()], disc = discountNow();
   $("#sub").textContent = money(sub);
@@ -114,12 +152,16 @@ document.querySelectorAll("[data-fee]").forEach((el) => { el.textContent = money
 itemsEl.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const key = b.dataset.key;
-  if (b.dataset.act === "inc") {
+  if (b.dataset.act === "rmset") {
+    const [no, set] = b.dataset.set.split(".");
+    Store.removeSet(Number(no), Number(set));
+  } else if (b.dataset.act === "inc") {
     if (!Store.add(key, 1)) toast("এর বেশি যোগ করা যাবে না");
-  } else Store.remove(key);
+  } else if (Store.remove(key)) toast(COMBO_CANCEL_MSG);
   render();
 });
 document.addEventListener("stock:updated", render);
+document.addEventListener("combos:updated", render);
 form.elements.area.forEach((r) => r.addEventListener("change", render));
 
 // Number copy button (+880 bad diye 01XXXXXXXXX copy hoy, app e shorashori paste kora jay)
@@ -174,7 +216,8 @@ function buildOrder() {
     area: area(),
     pay: f.pay.value,
         trxid: f.pay.value === "cod" ? "" : f.trxid.value.trim(),
-    items: Store.lines().map((l) => ({ id: l.id, name: l.p.name, color: l.color, size: l.size, qty: l.qty, price: l.p.price })),
+    // combo line: combo = combo number, set = set number, price = combo theke bhag howa dam (server abar hishab kore verify kore)
+    items: Store.priced().lines.map((l) => ({ id: l.id, name: l.p.name, color: l.color, size: l.size, qty: l.qty, price: l.unit, regular: l.regular, combo: l.combo ? l.combo.no : 0, set: l.combo ? l.combo.set : 0 })),
     coupon: disc ? applied.code : "", discount: disc,
     subtotal: sub, fee, total: sub - disc + fee
   };
@@ -194,7 +237,7 @@ function orderText(o) {
     ``,
     ...o.items.map((i) => {
       const v = [i.color && "রঙ: " + i.color, i.size && "সাইজ: " + i.size].filter(Boolean).join(", ");
-      return `${i.name}${v ? " (" + v + ")" : ""} x ${i.qty} = ${money(i.price * i.qty)}`;
+      return `${i.name}${v ? " (" + v + ")" : ""} x ${i.qty} = ${money(i.price * i.qty)}${i.combo ? "  [কম্বো " + i.combo + ", সেট " + i.set + "]" : ""}`;
     }),
     ``,
     `Subtotal: ${money(o.subtotal)}`,
@@ -212,14 +255,16 @@ function mailtoFor(o) {
 // Order howar por order-er ekta copy browser e rakhi, invoice.html?id=... eta theke ink dekhay.
 function invoiceUrl(id) { return "invoice.html?id=" + encodeURIComponent(id); }
 
-function saveInvoice(o, lines) {
+function saveInvoice(o, lines, combos) {
   const inv = {
     id: o.id, date: o.date || "", name: o.name, phone: o.phone, email: o.email || "", address: o.address,
     area: o.area, pay: o.pay, trxid: o.trxid, note: o.note,
     items: lines.map((l) => ({
-      name: l.p.name, variant: Store.label(l), qty: l.qty, price: l.p.price,
+      name: l.p.name, variant: Store.label(l), qty: l.qty, price: l.unit, regular: l.regular,
+      combo: l.combo ? l.combo.no : 0, set: l.combo ? l.combo.set : 0,
       img: l.p.img || "", emoji: l.p.emoji || "", tint: l.p.tint || ""
     })),
+    combos: (combos || []).map((c) => ({ no: c.no, set: c.set, title: c.title, price: c.price, total: c.total, save: c.save })),
     coupon: o.coupon || "", discount: o.discount || 0,
     subtotal: o.subtotal, fee: o.fee, total: o.total
   };
@@ -264,7 +309,9 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  const bad = Store.lines().find((l) => Store.isOut(l.p) || l.qty > Store.remaining(l.p));
+  const perId = {};
+  Store.lines().forEach((l) => { perId[l.id] = (perId[l.id] || 0) + l.qty; });   // plain + combo line milie
+  const bad = Store.lines().find((l) => Store.isOut(l.p) || perId[l.id] > Store.remaining(l.p));
   if (bad) {
     formNote.textContent = "দুঃখিত, \"" + bad.p.name + "\" এর স্টক শেষ বা কম। কার্ট ঠিক করে আবার চেষ্টা করুন।";
     formNote.hidden = false;
@@ -282,7 +329,7 @@ form.addEventListener("submit", async (e) => {
       return;
     }
     btn.disabled = true; btn.textContent = "Sending...";
-    const lines0 = Store.lines();
+    const pr0 = Store.priced(), lines0 = pr0.lines;
     try {
       // text/plain rakhle browser preflight kore na, Apps Script e ey ta lagbe
       const r = await fetch(ORDER_ENDPOINT, {
@@ -298,7 +345,7 @@ form.addEventListener("submit", async (e) => {
       }
       o.id = data.id || o.id;
       o.date = data.date || "";
-      saveInvoice(o, lines0);
+      saveInvoice(o, lines0, pr0.combos);
       showDone(o, false);
       // Ek-i page e: "অর্ডার সম্পন্ন" message dekhiye invoice page e niye jai
       setTimeout(() => { location.href = invoiceUrl(o.id); }, 1500);
@@ -308,6 +355,7 @@ form.addEventListener("submit", async (e) => {
       const MSG = {
         stock: "দুঃখিত, \"" + (err.product || "একটি পণ্য") + "\" এর স্টক শেষ বা কম। পেজ রিফ্রেশ করে কার্ট ঠিক করুন।",
         price: "পণ্যের দাম বদলেছে। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।",
+        combo: "কম্বোটি আর চালু নেই বা সেট অসম্পূর্ণ। পেজ রিফ্রেশ করে কার্ট ঠিক করুন।",
         trx_used: "এই ট্রানজেকশন আইডি আগে ব্যবহার হয়েছে। সঠিক TrxID দিন।",
         rate: "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
         coupon_invalid: "কুপন কোডটি সঠিক নয়। কুপন সরিয়ে আবার চেষ্টা করুন।",

@@ -37,7 +37,7 @@ const CONFIG = {
 };
 
 const ORDER_HEADERS = ["Time", "OrderID", "Name", "Phone", "Address", "Area", "Payment", "TrxID", "Note", "Items", "Subtotal", "Delivery", "Total", "Status", "CustomerID", "Coupon", "Discount"];
-const ITEM_HEADERS = ["OrderID", "ProductID", "Product", "Color", "Size", "Qty", "UnitPrice"];
+const ITEM_HEADERS = ["OrderID", "ProductID", "Product", "Color", "Size", "Qty", "UnitPrice", "ComboNo", "ComboSet"];   // ComboNo/ComboSet: combo order e, noile khali
 const MSG_HEADERS = ["Time", "Name", "Phone", "Message"];
 const CUSTOMER_HEADERS = ["Created", "CustomerID", "Name", "Phone", "Email", "Address", "Via", "PhoneVerified", "LastLogin", "PasswordHash"];
 const COUPON_HEADERS = ["Code", "Type", "Value", "Min", "Max", "Expires", "MaxUses", "Status", "UsedBy", "OrderID"];   // Status: Active / Used / Disabled
@@ -212,6 +212,7 @@ function handleOrder_(d) {
     if (d.coupon) cfg.coupons = couponsFromSheet_();     // lock er bhitore fresh poro, tai duto order ek code pabe na
     const products = products_();
     const sold = soldMap_(true);
+    if (Array.isArray(d.items) && d.items.some((i) => i && Number(i.combo))) cfg.combos = combosForOrder_();   // combo thakle Combos tab theke ekhon-ei verify
 
     const res = validateOrder_(d, products, sold, cfg);
     if (!res.ok) return res;
@@ -237,13 +238,14 @@ function handleOrder_(d) {
 
     o.id = nextOrderId_(orders);                       // serial: PB-1001, PB-1002 ...
     const now = new Date();
-    const itemsText = o.items.map((i) => i.name + variantText_(i) + " x " + i.qty).join(" | ");
+    const itemsText = o.items.map((i) => i.name + variantText_(i) + " x " + i.qty + comboTag_(i)).join(" | ");
     orders.appendRow([now, o.id, safe_(o.name), safe_(o.phone), safe_(o.address), o.area === "dhaka" ? "ঢাকার ভিতরে" : "ঢাকার বাইরে",
       o.pay, o.trxid, safe_(o.note), itemsText, o.subtotal, o.fee, o.total, "নতুন", customerFromToken_(d.auth), o.coupon, o.discount]);
-    o.items.forEach((i) => items.appendRow([o.id, i.id, i.name, i.color, i.size, i.qty, i.price]));
+    o.items.forEach((i) => items.appendRow([o.id, i.id, i.name, i.color, i.size, i.qty, i.price, i.combo || "", i.combo ? i.set : ""]));
     if (o.coupon) { try { markCouponUsed_(o.coupon, o.phone, o.id); } catch (err) { console.error(err); } }
 
     CacheService.getScriptCache().remove("sold_map");   // stock notun kore hishab hobe
+    CacheService.getScriptCache().remove(COMBO_CACHE);  // combo er "baki set" o bodle jay
     SpreadsheetApp.flush();
     try { updateBaki(); } catch (err) { console.error(err); }   // Products tab er "baki" column
 
@@ -309,13 +311,36 @@ function validateOrder_(d, products, sold, cfg) {
     if (!p || !Number.isInteger(qty) || qty < 1 || qty > CONFIG.MAX_QTY_PER_PRODUCT) return { ok: false, error: "invalid" };
 
     const colors = Array.isArray(p.colors) ? p.colors : [], sizes = Array.isArray(p.sizes) ? p.sizes : [];
+    // Combo line: ekta line = 1 pcs, option-chhara product, combo number + set number thakte hobe
+    const cno = Number(it.combo) || 0, cset = Number(it.set) || 0;
+    if (cno && (!Number.isInteger(cno) || !Number.isInteger(cset) || cset < 1 || cset > CONFIG.MAX_QTY_PER_PRODUCT || qty !== 1 || colors.length || sizes.length)) return { ok: false, error: "combo", product: p.name };
     const color = String(it.color || ""), size = String(it.size || "");
     if (colors.length ? !colors.includes(color) : color) return { ok: false, error: "invalid_option", product: p.name };
     if (sizes.length ? !sizes.includes(size) : size) return { ok: false, error: "invalid_option", product: p.name };
 
     wanted[p.id] = (wanted[p.id] || 0) + qty;
     if (wanted[p.id] > CONFIG.MAX_QTY_PER_PRODUCT) return { ok: false, error: "invalid" };
-    lines.push({ id: p.id, name: p.name, color: color, size: size, qty: qty, price: Number(p.price) });
+    lines.push({ id: p.id, name: p.name, color: color, size: size, qty: qty, price: Number(p.price), combo: cno, set: cno ? cset : 0 });
+  }
+
+  // Combo set gulo: combo ekhon chalu ache? set e thik shob product (ekbar kore) ache? Tahole combo dam shob product e bhag kori.
+  // Bhag korar niyom (browser er cart-core.js priced() er sathe hubohu ek): product id baro-hishab e sajiye, prottek ta = round(dam * combo dam / mot), shesh ta baki ta.
+  const groups = {};
+  lines.forEach((l) => { if (l.combo) (groups[l.combo + "." + l.set] = groups[l.combo + "." + l.set] || []).push(l); });
+  for (const gk in groups) {
+    const g = groups[gk], def = (cfg.combos || []).find((c) => c.no === g[0].combo);
+    if (!def) return { ok: false, error: "combo", product: g[0].name };
+    const have = g.map((l) => l.id).sort((a, b) => a - b), want = def.ids.slice().sort((a, b) => a - b);
+    if (have.length !== want.length || have.some((x, i) => x !== want[i])) return { ok: false, error: "combo", product: def.title };
+    g.sort((a, b) => a.id - b.id);
+    const sum = g.reduce((s, l) => s + l.price, 0);
+    if (!(def.price > 0 && def.price < sum)) return { ok: false, error: "combo", product: def.title };
+    let left = def.price;
+    g.forEach((l, i) => {
+      l.regular = l.price;
+      l.price = i === g.length - 1 ? left : Math.round((l.price * def.price) / sum);
+      left -= l.price;
+    });
   }
 
   // Stock check (server er sold hishab diye)
@@ -356,10 +381,12 @@ function orderText_(o) {
     o.trxid ? "TrxID: " + o.trxid : null,
     o.note ? "Note: " + o.note : null,
     ""
-  ].concat(o.items.map((i) => i.name + variantText_(i) + " x " + i.qty + " = " + tk(i.price * i.qty)))
+  ].concat(o.items.map((i) => i.name + variantText_(i) + " x " + i.qty + " = " + tk(i.price * i.qty) + comboTag_(i)))
    .concat(["", "Subtotal: " + tk(o.subtotal), o.discount ? "Coupon " + o.coupon + ": -" + tk(o.discount) : null, "Delivery: " + tk(o.fee), "Total: " + tk(o.total)])
    .filter((l) => l !== null).join("\n");
 }
+
+function comboTag_(i) { return i.combo ? "  [কম্বো " + i.combo + ", সেট " + i.set + "]" : ""; }
 
 function variantText_(i) {
   const v = [i.color && "রঙ: " + i.color, i.size && "সাইজ: " + i.size].filter(Boolean).join(", ");

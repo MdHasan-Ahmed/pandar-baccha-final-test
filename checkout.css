@@ -118,3 +118,8 @@
 .pay-info b{font-weight:800;color:var(--ink)}
 .pay-info #payNum{color:var(--green-d);font-size:1.1rem;white-space:nowrap}
 .pay-info .field input{box-shadow:var(--soft-press);background:#fff8f1}
+/* ===== Combo (checkout) ===== */
+.combo-note{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#fff1e6;border:1.5px solid #f0b48a;color:#a4491f;font-weight:700;font-size:.95rem}
+.combo-note[hidden]{display:none}
+.d-combo .item{box-shadow:none;border:1px solid #f0e0cc}
+.item .unit s{opacity:.7;margin-right:4px}
