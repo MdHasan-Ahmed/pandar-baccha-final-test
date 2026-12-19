@@ -395,23 +395,3 @@
   #best-seller .sec-head h2,#new-arrival .sec-head h2,#why-us .sec-head h2,#how-to-order .sec-head h2,#reviews .sec-head h2{line-height:1.15}
   #best-seller .sec-head h2 em,#new-arrival .sec-head h2 em,#why-us .sec-head h2 em,#how-to-order .sec-head h2 em,#reviews .sec-head h2 em{margin-top:0}
 }
-
-
-/* ===== বেস্ট সেলার: ek shathe max 4 ta card (desktop), tablet/phone e 2 ta. 5 ta+ product thakle auto slide ===== */
-.sl-slider.best{--pv:4;--gap:20px}
-@media (max-width:1100px){.sl-slider.best{--pv:2}}
-@media (max-width:560px){.sl-slider.best{--gap:12px}}
-/* 4 ta ek line e ashar jonno card er chhobi upore, tothyo niche (design/badge eki) */
-.sl-slider.best .sl-track{align-items:stretch}
-.sl-slider.best .tp-card{height:auto;align-self:stretch;grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;padding:0}
-.sl-slider.best .tp-thumb{min-height:0;aspect-ratio:1 / .9}
-.sl-slider.best .tp-info{padding:14px 16px 18px;align-items:flex-start;justify-content:flex-start}
-.sl-slider.best .tp-info .name{font-size:1.1rem}
-.sl-slider.best .tp-card .actions{margin-top:10px}
-.sl-slider.best .tp-card .actions .btn{padding:7px 14px;font-size:.88rem}
-@media (max-width:560px){
-  .sl-slider.best .tp-info{padding:10px 10px 14px}
-  .sl-slider.best .tp-info .name{font-size:.98rem}
-  .sl-slider.best .tp-card .actions{flex-direction:column;width:100%}
-  .sl-slider.best .tp-card .actions .btn{width:100%;text-align:center}
-}
