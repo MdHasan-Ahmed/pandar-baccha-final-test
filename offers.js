@@ -137,6 +137,13 @@ function initZone(CFG) {
     if (!o.combo) return "";
     return `<ul class="of-parts bn" aria-label="কম্বোতে যা যা আছে">${o.combo.parts.map((x) => `<li><span>${esc(x.name)}</span><s>${money(x.price)}</s></li>`).join("")}</ul>`;
   }
+  // choto card e jayga kom, tai product list ta ek line e ghure ghure (ticker) dekhay. Card er size bodlay na
+  function miniPartsHTML(o) {
+    if (!o.combo) return "";
+    const one = o.combo.parts.map((x) => `<span class="mp-i"><span>${esc(x.name)}</span><s>${money(x.price)}</s></span>`).join("");
+    const all = o.combo.parts.map((x) => `${x.name} ${money(x.price)}`).join(", ");
+    return `<div class="of-parts m-parts bn" role="group" aria-label="কম্বোতে যা যা আছে: ${esc(all)}" title="${esc(all)}"><div class="mp-track" style="--mp-t:${Math.max(8, o.combo.parts.length * 3.2)}s" aria-hidden="true">${one}${one}</div></div>`;
+  }
   // combo cart e dewa: cart-core.js e Store.addCombo(no, ids) lagbe (step 3). Ager-ei button dekhabe, kintu cart na thakle barta dekhabe
   function addCombo(btn) {
     const o = items.find((x) => x.combo && x.combo.no === Number(btn.dataset.combo));
@@ -260,7 +267,7 @@ function initZone(CFG) {
           <button class="m-name" type="button" data-go="${idx}">${esc(o.title)}</button>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
           ${o.combo && !o.message ? `<span class="m-msg">${bn(o.combo.parts.length)} টি পণ্য একসাথে</span>` : ""}
-          ${partsHTML(o)}
+          ${miniPartsHTML(o)}
           <span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
           ${o.end ? `<span class="of-cmp m-timer" data-t="${o.end}" data-kind="end"></span>` : ""}
           ${actionsHTML(p, o)}
