@@ -15,7 +15,7 @@ const ZONES = [
     showEmpty: false                                     // data na ashle section lukiye thakbe
   },
   {
-    sec: "combo-offer", p: "cb", action: "combos", key: "combos", cache: "combosCache1",
+    sec: "combo-offer", p: "cb", action: "combos", key: "combos", cache: "combosCache2", combo: true,
     flag: "🎁 কম্বো অফার", liveText: "LIVE কম্বো অফার চলছে", zoneName: "কম্বো অফার",
     moreText: "সব কম্বো দেখুন", hideText: "কম্বো লুকান",
     emptyMsg: "নতুন কম্বো অফার শীঘ্রই আসছে!",
@@ -78,6 +78,7 @@ function initZone(CFG) {
   function build() {
     const now = Date.now(), seen = {};
     list = raw.map((o) => {
+      if (CFG.combo) return comboItem(o, now, seen);
       const p = Store.BY_ID[Number(o.id)];
       if (!p || seen[p.id]) return null;
       if (o.end && o.end <= now) return null;                  // offer shesh
@@ -95,6 +96,55 @@ function initZone(CFG) {
     list.sort((a, b) => Number(a.soon) - Number(b.soon));     // chalu offer age
     items = list.slice();
     if (FILL_WITH_COMING_SOON && loaded) items = items.concat(fillers(1 + MAX_MINI - items.length, seen));
+  }
+
+  // ---------- COMBO (ekta combo = 2-6 ta product, ekta combo dam) ----------
+  // Server (Combos.gs) theke ashe: {no, title, message, benefit, badge, ids, items:[{id,name,price}], total, price, save, state, start, end, maxSets}
+  // Card er jonno ekta "pseudo product" banai: price = combo dam, old = shob product er dam er jogfol. Tahole dam/ছাড়/Save er code same-i thake.
+  const badImg = {};   // images/combo/comboN.jpg na thakle collage dekhabo
+  function comboItem(o, now, seen) {
+    const no = Number(o.no);
+    if (!no || seen["c" + no]) return null;
+    if (o.end && o.end <= now) return null;                                      // combo shesh
+    const prods = (o.ids || []).map((id) => Store.BY_ID[Number(id)]);
+    if (prods.length < 2 || prods.length > 6) return null;
+    if (prods.some((x) => !x || Store.hasOptions(x) || Store.isOut(x))) return null;   // product nai / option ache / stock shesh
+    seen["c" + no] = true;
+    const sv = {}; (o.items || []).forEach((i) => { sv[i.id] = i; });
+    const parts = prods.map((x) => ({ id: x.id, name: x.name, price: Number((sv[x.id] || x).price), img: img(x) }));
+    const p = { id: 0, name: o.title, price: Number(o.price), old: Number(o.total), img: `images/combo/combo${no}.jpg`, tint: prods[0].tint, emoji: "🎁" };
+    const sets = Math.min(Number(o.maxSets) || 20, ...prods.map((x) => Store.remaining(x)));
+    return {
+      p, start: o.start || 0, end: o.end || 0,
+      soon: o.state === "soon" && !(o.start && o.start <= now),
+      title: o.title || p.name, message: o.message || "",
+      perks: String(o.benefit || "").split(/\n+|\|/).map((x) => x.trim()).filter(Boolean),
+      flag: o.badge || DEFAULT_FLAG,
+      combo: { no, ids: prods.map((x) => x.id), parts, sets }
+    };
+  }
+  // combo chhobi: images/combo/comboN.jpg. Na thakle product gulor chhobi diye collage
+  function comboPic(o, lazy) {
+    const c = o.combo, im = o.p.img;
+    if (badImg[c.no]) {
+      const pics = c.parts.filter((x) => x.img).slice(0, 4);
+      return `<span class="of-collage c${Math.max(2, pics.length)}" aria-hidden="true">${pics.map((x) => `<img src="${esc(x.img)}" alt="" decoding="async">`).join("")}</span>`;
+    }
+    return `<img class="of-blur" data-cimg="${c.no}" src="${esc(im)}" alt="" aria-hidden="true" decoding="async"><img data-cimg="${c.no}" src="${esc(im)}" alt="${esc(o.title)}" ${lazy ? 'loading="lazy" ' : ""}decoding="async">`;
+  }
+  // combo er product gulor nam + purono dam
+  function partsHTML(o) {
+    if (!o.combo) return "";
+    return `<ul class="of-parts bn" aria-label="কম্বোতে যা যা আছে">${o.combo.parts.map((x) => `<li><span>${esc(x.name)}</span><s>${money(x.price)}</s></li>`).join("")}</ul>`;
+  }
+  // combo cart e dewa: cart-core.js e Store.addCombo(no, ids) lagbe (step 3). Ager-ei button dekhabe, kintu cart na thakle barta dekhabe
+  function addCombo(btn) {
+    const o = items.find((x) => x.combo && x.combo.no === Number(btn.dataset.combo));
+    if (!o) return;
+    if (typeof Store.addCombo !== "function") { toast("কম্বো কার্ট শীঘ্রই চালু হচ্ছে"); return; }
+    const ok = Store.addCombo(o.combo.no, o.combo.ids);
+    if (btn.dataset.act === "buy") { if (ok) location.href = CHECKOUT_URL; else toast("এই কম্বো আর কার্টে যোগ করা যাবে না"); return; }
+    toast(ok ? "কম্বো কার্টে যোগ হয়েছে" : "এই কম্বো আর কার্টে যোগ করা যাবে না");
   }
   // baki jayga gulo bhorar jonno "Coming Soon" card (timer chhara)
   function fillers(n, used) {
@@ -124,13 +174,18 @@ function initZone(CFG) {
     el.classList.toggle("hot", el.dataset.kind === "end" && d === 0 && h < 3);
     el.querySelector(".t").innerHTML = parts.map(([v, l]) => `<span>${pad(v)}<small>${l}</small></span>`).join("");
   }
-  function stockHTML(p) {
+  function stockHTML(p, o) {
+    if (o && o.combo) {
+      const n = o.combo.sets;
+      return n > 0 && n <= 10 ? `<div class="of-stock">🔥 মাত্র ${bn(n)} সেট বাকি!<i><b style="width:${Math.max(8, n * 10)}%"></b></i></div>` : "";
+    }
     const rem = Store.remaining(p);
     if (!isFinite(rem) || rem > 10 || rem <= 0) return "";
     const pct = typeof p.stock === "number" && p.stock > 0 ? Math.max(8, Math.round((rem / p.stock) * 100)) : 20;
     return `<div class="of-stock">🔥 মাত্র ${bn(rem)} টি বাকি!<i><b style="width:${pct}%"></b></i></div>`;
   }
-  function actionsHTML(p) {
+  function actionsHTML(p, o) {
+    if (o && o.combo) return `<div class="actions"><button class="btn g" type="button" data-combo="${o.combo.no}" data-act="add">কম্বো কার্টে নিন</button><button class="btn r" type="button" data-combo="${o.combo.no}" data-act="buy">Buy now</button></div>`;
     const href = `p/${p.id}.html`;
     return Store.hasOptions(p)
       ? `<div class="actions"><a class="btn g" href="${href}">অপশন বেছে নিন</a></div>`
@@ -138,6 +193,14 @@ function initZone(CFG) {
   }
   function mediaHTML(o) {
     const p = o.p, im = img(p), pc = off(p), href = `p/${p.id}.html`;
+    if (o.combo) {
+      const tint = `--tint:${esc(p.tint || "#fbf5d7")}`;
+      if (o.soon) return `<div class="of-media" style="${tint}">${comboPic(o)}<span class="of-flag">শীঘ্রই আসছে</span></div>`;
+      return `<div class="of-media" style="${tint}">${comboPic(o)}
+        <span class="of-flag">${esc(o.flag)}</span>
+        ${pc ? `<span class="of-off"><b>${bn(pc)}%</b><small>ছাড়</small></span>` : ""}
+      </div>`;
+    }
     // of-blur: chhobir-i blur kora copy, chhobi er pichone background hishebe thake (card er background dekha jay na)
     const pic = im ? `<img class="of-blur" src="${esc(im)}" alt="" aria-hidden="true" decoding="async"><img src="${esc(im)}" alt="${esc(p.name)}" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`;
     if (o.soon) return `<div class="of-media" style="--tint:${esc(p.tint || "#fbf5d7")}">${pic}<span class="of-flag">শীঘ্রই আসছে</span></div>`;
@@ -166,18 +229,19 @@ function initZone(CFG) {
       </div>${soonHTML(o)}`;
     return `${mediaHTML(o)}
       <div class="of-body">
-        <h3 class="of-title bn"><a href="${href}">${esc(o.title)}</a></h3>
+        <h3 class="of-title bn">${o.combo ? esc(o.title) : `<a href="${href}">${esc(o.title)}</a>`}</h3>
         ${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}
+        ${partsHTML(o)}
         ${o.perks.length ? `<ul class="of-perks bn">${o.perks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         ${priceHTML(p)}
         ${cd(o.end, "end", "⏰ অফার শেষ হতে বাকি")}
-        ${stockHTML(p)}
-        ${actionsHTML(p)}
+        ${stockHTML(p, o)}
+        ${actionsHTML(p, o)}
       </div>`;
   }
   function miniHTML(o, idx) {
     const p = o.p, im = img(p), pc = off(p);
-    const pic = `${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
+    const pic = `${o.combo ? comboPic(o, true) : im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(p.emoji || "🎁")}</span>`}
           ${!o.soon && pc ? `<span class="m-off">${bn(pc)}% ছাড়</span>` : ""}`;
     const tint = `--tint:${esc(p.tint || "#fbf5d7")}`;
     // Coming Soon card: click hoy na, button o nai
@@ -195,9 +259,10 @@ function initZone(CFG) {
         <div class="m-info bn">
           <button class="m-name" type="button" data-go="${idx}">${esc(o.title)}</button>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
+          ${o.combo && !o.message ? `<span class="m-msg">${bn(o.combo.parts.length)} টি পণ্য একসাথে</span>` : ""}
           <span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
           ${o.end ? `<span class="of-cmp m-timer" data-t="${o.end}" data-kind="end"></span>` : ""}
-          ${actionsHTML(p)}
+          ${actionsHTML(p, o)}
         </div>
       </article>`;
   }
@@ -211,11 +276,12 @@ function initZone(CFG) {
     return `<article class="of-all-card" style="animation-delay:${Math.min(i, 8) * 0.05}s">
       ${mediaHTML(o)}
       <div class="of-body">
-        <h3 class="of-title bn"><a href="${href}">${esc(o.title)}</a></h3>
+        <h3 class="of-title bn">${o.combo ? esc(o.title) : `<a href="${href}">${esc(o.title)}</a>`}</h3>
         ${o.message ? `<p class="of-msg bn">${esc(o.message)}</p>` : ""}
+        ${partsHTML(o)}
         ${priceHTML(p)}
         ${cd(o.end, "end", "⏰ অফার শেষ হতে বাকি")}
-        ${actionsHTML(p)}
+        ${actionsHTML(p, o)}
       </div>
     </article>`;
   }
@@ -328,6 +394,16 @@ function initZone(CFG) {
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
   }, { passive: true });
 
+  // combo chhobi (images/combo/comboN.jpg) na paile product gulor collage dekhabe
+  sec.addEventListener("error", (e) => {
+    const t = e.target;
+    if (!t || t.tagName !== "IMG" || !t.dataset.cimg) return;
+    const no = Number(t.dataset.cimg);
+    if (badImg[no]) return;
+    badImg[no] = true;
+    render();
+  }, true);
+
   let toastT;
   function toast(msg) {
     const t = $("toast"); if (!t) return;
@@ -335,6 +411,8 @@ function initZone(CFG) {
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800);
   }
   sec.addEventListener("click", (e) => {
+    const cb = e.target.closest("[data-combo]");
+    if (cb) { addCombo(cb); return; }
     const add = e.target.closest(".add"), buy = e.target.closest(".buy");
     if (!add && !buy) return;
     const key = String((add || buy).dataset.id);
