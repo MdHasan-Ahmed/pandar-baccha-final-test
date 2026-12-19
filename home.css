@@ -395,3 +395,9 @@
   #best-seller .sec-head h2,#new-arrival .sec-head h2,#why-us .sec-head h2,#how-to-order .sec-head h2,#reviews .sec-head h2{line-height:1.15}
   #best-seller .sec-head h2 em,#new-arrival .sec-head h2 em,#why-us .sec-head h2 em,#how-to-order .sec-head h2 em,#reviews .sec-head h2 em{margin-top:0}
 }
+
+
+/* ===== বেস্ট সেলার: wide card slider (desktop e 2 ta, tablet/phone e 1 ta), auto slide smooth ===== */
+.sl-slider.best{--pv:2;--gap:20px}
+@media (max-width:1000px){.sl-slider.best{--pv:1}}
+.sl-slider.best .tp-card{height:100%}
