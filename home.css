@@ -396,8 +396,16 @@
   #best-seller .sec-head h2 em,#new-arrival .sec-head h2 em,#why-us .sec-head h2 em,#how-to-order .sec-head h2 em,#reviews .sec-head h2 em{margin-top:0}
 }
 
-/* Best Seller slider: wide card gulo smooth slide hobe (2 ta ek sathe, choto screen e 1 ta) */
-.sl-slider.wide{--pv:2;--gap:20px}
-@media (max-width:1000px){.sl-slider.wide{--pv:1}}
-.bs-sl .sl-track{transition:transform .7s cubic-bezier(.45,0,.2,1);will-change:transform}
-.bs-sl .tp-card{height:100%}
+/* Best Seller: 4 ta card ek sathe, auto ekta ekta kore slide. Tablet e 2 ta, phone e 1 ta */
+.sl-slider.wide{--pv:4;--gap:20px}
+@media (max-width:1100px){.sl-slider.wide{--pv:2}}
+@media (max-width:640px){.sl-slider.wide{--pv:1}}
+.bs-sl .sl-track{transition:transform .8s cubic-bezier(.45,0,.2,1);will-change:transform}
+/* Desktop e 4 ta ek line e thakle card ta choto hoy, tai chhobi upore + tothyo niche (design/rong same) */
+@media (min-width:1101px){
+  .bs-sl .tp-card{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;padding:0}
+  .bs-sl .tp-thumb{min-height:210px}
+  .bs-sl .tp-info{padding:16px 18px 20px;justify-content:flex-start}
+  .bs-sl .tp-card .actions{gap:8px}
+  .bs-sl .tp-card .actions .btn{padding:7px 14px;font-size:.9rem}
+}

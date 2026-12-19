@@ -248,16 +248,17 @@
     boxes.forEach((box) => {
       const pick = LISTS[box.dataset.list];
       if (!pick) return;
-      const limit = Number(box.dataset.limit) || 4;
-      const list = pick().slice(0, limit);
+      const wide = box.dataset.style === "wide";
+      const all = pick();
+      // Best Seller (wide): kono limit nai, sob best product slider e. Onno section e data-limit mane
+      const list = wide ? all : all.slice(0, Number(box.dataset.limit) || 4);
       const sec = box.closest(".home-sec");
       if (!list.length) { sec.hidden = true; if (box._sl) box._sl.stop(); return; }
       sec.hidden = false;
-      box.innerHTML = list.map(box.dataset.style === "wide" ? wideHTML : cardHTML).join("");
+      box.innerHTML = list.map(wide ? wideHTML : cardHTML).join("");
       if (box._sl) box._sl.refresh();
-      // "See All": limit er cheye beshi thakle dekhabe
       const more = sec.querySelector("#bestMore");
-      if (more && box.dataset.style === "wide") more.hidden = pick().length <= limit;
+      if (more) more.hidden = true;                 // sob product slider e ache, "See All" lagche na
     });
   }
 
