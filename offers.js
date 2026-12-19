@@ -8,7 +8,7 @@ const ZONES = [
   {
     sec: "offer-zone", p: "of", action: "offers", key: "offers", cache: "offersCache2",
     flag: "🔥 ধামাকা অফার", liveText: "LIVE অফার চলছে", zoneName: "অফার জোন",
-    moreText: "সব অফার দেখুন", hideText: "অফার লুকান",
+    moreText: "See All", hideText: "See Less",
     emptyMsg: "নতুন ধামাকা অফার শীঘ্রই আসছে!",
     emptyIds: [1, 13, 12, 14, 7, 2, 3],                 // Coming Soon card e kon product dekhabe (products.js er id)
     comingSoonDate: "2027-01-01T00:00:00+06:00",
@@ -17,7 +17,7 @@ const ZONES = [
   {
     sec: "combo-offer", p: "cb", action: "combos", key: "combos", cache: "combosCache2", combo: true,
     flag: "🎁 কম্বো অফার", liveText: "LIVE কম্বো অফার চলছে", zoneName: "কম্বো অফার",
-    moreText: "সব কম্বো দেখুন", hideText: "কম্বো লুকান",
+    moreText: "See All", hideText: "See Less",
     emptyMsg: "নতুন কম্বো অফার শীঘ্রই আসছে!",
     emptyIds: [12, 7, 2, 3, 1, 13, 14],
     comingSoonDate: "2027-01-01T00:00:00+06:00",
@@ -355,7 +355,7 @@ function initZone(CFG) {
     allEl.hidden = !open;
     moreBox.hidden = soonAll || (list.length <= 1 + MAX_MINI && !open);
     moreBtn.setAttribute("aria-expanded", String(open));
-    moreBtn.firstChild.nodeValue = open ? CFG.hideText + " " : `${CFG.moreText} (${bn(list.length)}) `;
+    moreBtn.firstChild.nodeValue = open ? CFG.hideText + " " : CFG.moreText + " ";
     show(cur, 1, true);
     renderAll();
   }
@@ -377,7 +377,7 @@ function initZone(CFG) {
     open = !open;
     allEl.hidden = !open;
     moreBtn.setAttribute("aria-expanded", String(open));
-    moreBtn.firstChild.nodeValue = open ? CFG.hideText + " " : `${CFG.moreText} (${bn(list.length)}) `;
+    moreBtn.firstChild.nodeValue = open ? CFG.hideText + " " : CFG.moreText + " ";
     if (open) { renderAll(); allEl.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); }
   });
   bigEl.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") bigEl.classList.add("hold"); });
