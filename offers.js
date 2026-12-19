@@ -260,6 +260,7 @@ function initZone(CFG) {
           <button class="m-name" type="button" data-go="${idx}">${esc(o.title)}</button>
           ${o.message ? `<span class="m-msg">${esc(o.message)}</span>` : ""}
           ${o.combo && !o.message ? `<span class="m-msg">${bn(o.combo.parts.length)} টি পণ্য একসাথে</span>` : ""}
+          ${partsHTML(o)}
           <span class="m-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
           ${o.end ? `<span class="of-cmp m-timer" data-t="${o.end}" data-kind="end"></span>` : ""}
           ${actionsHTML(p, o)}
