@@ -68,7 +68,7 @@
     const cmap = {}; pr.combos.forEach((c) => { cmap[c.no + "." + c.set] = c; });
     const shown = {};
 
-    floatBtn.hidden = n === 0;
+    floatBtn.hidden = false;   // Cart sobsomoy dekha jabe (khali thakleo)
     floatCount.textContent = n;
     floatLabel.textContent = n === 1 ? "Item" : "Items";
 
@@ -89,10 +89,10 @@
         </div>`;
     }).join("") : `<p class="drawer-empty">Your cart is empty</p>`;
 
+    const goBtn = drawer.querySelector(".drawer-checkout"); if (goBtn) goBtn.style.display = n === 0 ? "none" : "";
     totalEl.textContent = money(total);
     floatTotal.textContent = money(total);
     floatBtn.setAttribute("aria-label", "Open cart: " + n + (n === 1 ? " item, " : " items, ") + money(total));
-    if (n === 0) close();
   }
 
   let toastT;
