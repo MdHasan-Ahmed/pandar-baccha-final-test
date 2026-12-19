@@ -313,7 +313,7 @@ function validateOrder_(d, products, sold, cfg) {
     const colors = Array.isArray(p.colors) ? p.colors : [], sizes = Array.isArray(p.sizes) ? p.sizes : [];
     // Combo line: ekta line = 1 pcs, option-chhara product, combo number + set number thakte hobe
     const cno = Number(it.combo) || 0, cset = Number(it.set) || 0;
-    if (cno && (!Number.isInteger(cno) || !Number.isInteger(cset) || cset < 1 || cset > CONFIG.MAX_QTY_PER_PRODUCT || qty !== 1 || colors.length || sizes.length)) return { ok: false, error: "combo", product: p.name };
+    if (cno && (!Number.isInteger(cno) || !Number.isInteger(cset) || cset < 1 || cset > CONFIG.MAX_QTY_PER_PRODUCT || qty !== 1)) return { ok: false, error: "combo", product: p.name };
     const color = String(it.color || ""), size = String(it.size || "");
     if (colors.length ? !colors.includes(color) : color) return { ok: false, error: "invalid_option", product: p.name };
     if (sizes.length ? !sizes.includes(size) : size) return { ok: false, error: "invalid_option", product: p.name };

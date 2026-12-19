@@ -108,7 +108,7 @@ function initZone(CFG) {
     if (o.end && o.end <= now) return null;                                      // combo shesh
     const prods = (o.ids || []).map((id) => Store.BY_ID[Number(id)]);
     if (prods.length < 2 || prods.length > 6) return null;
-    if (prods.some((x) => !x || Store.hasOptions(x) || Store.isOut(x))) return null;   // product nai / option ache / stock shesh
+    if (prods.some((x) => !x || Store.isOut(x))) return null;   // product nai / stock shesh (option-wala product o cholbe, rong/size cart e bachbe)
     seen["c" + no] = true;
     const sv = {}; (o.items || []).forEach((i) => { sv[i.id] = i; });
     const parts = prods.map((x) => ({ id: x.id, name: x.name, price: Number((sv[x.id] || x).price), img: img(x) }));

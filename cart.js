@@ -40,13 +40,14 @@
   const totalEl = document.getElementById("drawerTotal");
 
   function itemHTML(l, o) {
-    const p = l.p, lb = Store.label(l);
+    const p = l.p, sels = Store.optionSelects(l), lb = sels ? "" : Store.label(l);
     return `
         <div class="d-item${o.combo ? " dc-row" : ""}">
           <div class="th" style="--tint:${p.tint}" aria-hidden="true">${p.img ? `<img src="${esc(p.img)}" alt="">` : p.emoji}</div>
           <div>
             <p class="nm">${esc(p.name)}</p>
             ${lb ? `<span class="var-label">${esc(lb)}</span>` : ""}
+            ${sels}
             <span class="unit">${l.inCombo ? `<s>${money(l.regular)}</s> ` : ""}${money(l.unit)}</span>
           </div>
           <div class="side">
@@ -136,6 +137,9 @@
   overlay.addEventListener("click", close);
   document.getElementById("drawerClose").addEventListener("click", close);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
+  // combo (ba na-bachha) line er rong/size dropdown
+  itemsEl.addEventListener("change", (e) => { if (e.target.closest("[data-opt]")) Store.applyOption(e.target); });
 
   itemsEl.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;

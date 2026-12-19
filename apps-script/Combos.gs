@@ -12,7 +12,7 @@
 //   Benefit      ekta ekta kore alada line e (Alt+Enter) ba "|" diye
 //   Badge        chhobir upor er level (khali = 🎁 কম্বো অফার)
 //   ProductIDs   Products tab er id, comma diye, minimum 2 ta, maximum 6 ta. Jemon:  1,5,12
-//                (color/size option ache emon product combo te dewa jabe na. Check column e error dekhabe)
+//                (color/size option ache emon product o dewa jay. Customer cart/checkout e rong/size bachbe)
 //   ComboPrice   combo er dam (ekta set er). Shob product er regular dam er jogfol er cheye kom hote hobe
 //   Start / End / Status / Order   Offer Zone er moto-i (Active / Paused / Ended; Start somoy ashle Paused -> Active, End somoy ashle -> Ended)
 //   Check        AUTO. Kichu likho na. Eikhane "✅ LIVE" ba ki bhul ache ta dekhabe
@@ -141,7 +141,6 @@ function combosParsed_() {
     ids.forEach((id) => {
       const p = byId[id];
       if (!p) { errors.push("ID " + id + " Products tab e nai"); return; }
-      if ((p.colors && p.colors.length) || (p.sizes && p.sizes.length)) errors.push("\"" + p.name + "\" e color/size option ache, combo te dewa jabe na");
       const left = p.stock === false ? 0 : (typeof p.stock === "number" ? Math.max(0, p.stock - (Number(sold[p.id]) || 0)) : 20);
       if (left <= 0) soldOut.push(p.name);
       maxSets = Math.min(maxSets, left);

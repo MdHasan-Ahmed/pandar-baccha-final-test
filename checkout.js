@@ -83,13 +83,14 @@ function comboNotice() {
 }
 
 function itemHTML(l, inBox) {
-  const p = l.p, lb = Store.label(l);
+  const p = l.p, sels = Store.optionSelects(l), lb = sels ? "" : Store.label(l);
   return `
       <div class="item${inBox ? " dc-row" : ""}">
         <div class="th" style="--tint:${p.tint}" aria-hidden="true">${p.img ? `<img src="${esc(p.img)}" alt="">` : p.emoji}</div>
         <div>
           <p class="nm">${esc(p.name)}</p>
           ${lb ? `<span class="var-label">${esc(lb)}</span>` : ""}
+          ${sels}
           <span class="unit">${l.inCombo ? `<s>${money(l.regular)}</s> ` : ""}${money(l.unit)}</span>
         </div>
         <div class="side">
@@ -132,10 +133,13 @@ function render() {
   $("#comboRow").hidden = !pr.saved;
   if (pr.saved) $("#comboSave").textContent = money(pr.saved);
   // combo definition ekhono ashe ni hole Confirm kichukkhon bondho (noile vul dam jete pare)
-  const ready = Store.comboReady();
-  form.querySelector(".confirm").disabled = !ready;
-  if (!ready) { formNote.textContent = "কম্বোর দাম যাচাই হচ্ছে, একটু অপেক্ষা করুন..."; formNote.hidden = false; }
-  else if (formNote.textContent.startsWith("কম্বোর দাম যাচাই")) formNote.hidden = true;
+  // Rong/size na bachle ba combo dam jachai na hole Confirm bondho
+  const ready = Store.comboReady(), pend = Store.pending().length;
+  form.querySelector(".confirm").disabled = !ready || pend > 0;
+  if (!ready || pend > 0) {
+    formNote.textContent = !ready ? "কম্বোর দাম যাচাই হচ্ছে, একটু অপেক্ষা করুন..." : "প্রতিটি পণ্যের রঙ/সাইজ বেছে নিন, তারপর Confirm order চাপুন।";
+    formNote.dataset.hold = "1"; formNote.hidden = false;
+  } else if (formNote.dataset.hold) { delete formNote.dataset.hold; formNote.hidden = true; }
 
   const sub = subtotal(), fee = DELIVERY[area()], disc = discountNow();
   $("#sub").textContent = money(sub);
@@ -148,6 +152,9 @@ function render() {
 
 // delivery fee label
 document.querySelectorAll("[data-fee]").forEach((el) => { el.textContent = money(DELIVERY[el.dataset.fee]); });
+
+// combo (ba na-bachha) line er rong/size dropdown
+itemsEl.addEventListener("change", (e) => { if (e.target.closest("[data-opt]")) { Store.applyOption(e.target); render(); } });
 
 itemsEl.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -309,6 +316,7 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
+  if (Store.pending().length) { render(); return; }     // rong/size bachai nai
   const perId = {};
   Store.lines().forEach((l) => { perId[l.id] = (perId[l.id] || 0) + l.qty; });   // plain + combo line milie
   const bad = Store.lines().find((l) => Store.isOut(l.p) || perId[l.id] > Store.remaining(l.p));

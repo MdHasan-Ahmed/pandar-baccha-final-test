@@ -2,6 +2,7 @@
 // Cart = sessionStorage "cart" = key er array (repeat hole quantity).
 // Key: "6" (jar color/size nai) ba "6|লাল|M" (id|রঙ|সাইজ).
 // Combo key: "6~c3.1" = product 6, combo number 3, set number 1 (ekta combo er 2-6 ta product, prottek ta alada line, shobar ek-i set number).
+// Option-wala product combo te thakle: "6~c3.1|লাল|M" (rong/size cart ba checkout e bachai hoy; bachar age khali "6~c3.1" ba "6||" thake = "pending").
 // Combo dam shudhu tokhon-i lage jokhon set er shob product cart e ache. Ekta bad dile combo batil, baki gulo regular dam e (remove() dekho).
 (function () {
   if (typeof PRODUCTS === "undefined") return;
@@ -18,10 +19,10 @@
     return [id, color || "", size || ""].join("|");
   }
   function parse(key) {
-    const cm = String(key).match(/^(\d+)~c(\d+)\.(\d+)$/);
+    const cm = String(key).match(/^(\d+)~c(\d+)\.(\d+)(?:\|([^|]*)\|([^|]*))?$/);
     if (cm) {
       const cp = BY_ID[Number(cm[1])];
-      return cp ? { key: String(key), id: cp.id, p: cp, color: "", size: "", combo: { no: Number(cm[2]), set: Number(cm[3]) } } : null;
+      return cp ? { key: String(key), id: cp.id, p: cp, color: cm[4] || "", size: cm[5] || "", combo: { no: Number(cm[2]), set: Number(cm[3]) } } : null;
     }
     const [id, color = "", size = ""] = String(key).split("|");
     const p = BY_ID[Number(id)];
@@ -31,9 +32,47 @@
     const k = parse(key);
     if (!k) return false;
     const c = colorsOf(k.p), s = sizesOf(k.p);
-    if (c.length && !c.includes(k.color)) return false;
-    if (s.length && !s.includes(k.size)) return false;
+    // khali = ekhono bachai hoyni (pending). Bachle list er moddhe thakte hobe. Product e option na thakle kichu thakbe na.
+    if (k.color ? !c.includes(k.color) : false) return false;
+    if (k.size ? !s.includes(k.size) : false) return false;
     return true;
+  }
+  const comboKey = (id, no, set, color, size) => id + "~c" + no + "." + set + (color || size ? "|" + (color || "") + "|" + (size || "") : "");
+  const inSet = (k, no, set) => { const x = parse(k); return !!(x && x.combo && x.combo.no === no && x.combo.set === set); };
+  // set er shob line theke combo tag fele regular key (option soho) kore dei
+  function stripSet(cart, no, set) {
+    for (let j = 0; j < cart.length; j++) if (inSet(cart[j], no, set)) { const x = parse(cart[j]); cart[j] = keyOf(x.id, x.color, x.size); }
+  }
+  // Je line e rong/size bachte hobe kintu bachai hoyni
+  const needsOption = (l) => (colorsOf(l.p).length > 0 && !l.color) || (sizesOf(l.p).length > 0 && !l.size);
+  const pending = () => lines().filter(needsOption);
+  // Ekta unit er option bodlai (combo line hole combo tag thake). Return: 1 holo, 0 hoyni
+  function setOption(key, color, size) {
+    const cart = read(), i = cart.indexOf(String(key));
+    const k = parse(key);
+    if (i < 0 || !k) return 0;
+    color = color || ""; size = size || "";
+    if (color && !colorsOf(k.p).includes(color)) return 0;
+    if (size && !sizesOf(k.p).includes(size)) return 0;
+    cart[i] = k.combo ? comboKey(k.id, k.combo.no, k.combo.set, color, size) : keyOf(k.id, color, size);
+    write(cart); changed();
+    return 1;
+  }
+  const escA = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Rong/size dropdown (combo line ba ekhono na-bachha line e). Onno line e khali string.
+  function optionSelects(l) {
+    const c = colorsOf(l.p), s = sizesOf(l.p);
+    if (!c.length && !s.length) return "";
+    if (!l.combo && !needsOption(l)) return "";
+    const sel = (kind, arr, cur, ph) => !arr.length ? "" :
+      `<select class="opt-sel${cur ? "" : " need"}" data-opt="${kind}" data-key="${escA(l.key)}" aria-label="${ph}"><option value="">${ph}</option>${arr.map((v) => `<option value="${escA(v)}"${v === cur ? " selected" : ""}>${escA(v)}</option>`).join("")}</select>`;
+    return `<div class="opt-row">${sel("color", c, l.color, "রঙ বাছুন")}${sel("size", s, l.size, "সাইজ বাছুন")}</div>`;
+  }
+  // dropdown bodlale eta call koro (change event e)
+  function applyOption(selectEl) {
+    const row = selectEl.closest(".opt-row"); if (!row) return 0;
+    const val = (kind) => { const e = row.querySelector('[data-opt="' + kind + '"]'); return e ? e.value : ""; };
+    return setOption(selectEl.dataset.key, val("color"), val("size"));
   }
 
   function read() {
@@ -84,8 +123,7 @@
     let cancelled = 0;
     if (wasComplete) {
       // set er ekta product gelo -> baki gulor combo tag fele regular key te fire jabe (dam regular hobe)
-      const tag = "~c" + k.combo.no + "." + k.combo.set;
-      for (let j = 0; j < cart.length; j++) if (cart[j].endsWith(tag)) cart[j] = String(parse(cart[j]).id);
+      stripSet(cart, k.combo.no, k.combo.set);
       cancelled = k.combo.no;
       noteCancelled(cancelled);
     }
@@ -94,8 +132,7 @@
   }
   // pura set ekbare bad (ei bhabe bad dile "batil" notice dekhabe na)
   function removeSet(no, set) {
-    const tag = "~c" + no + "." + set;
-    write(read().filter((k) => !k.endsWith(tag)));
+    write(read().filter((k) => !inSet(k, no, set)));
     changed();
   }
   function clear() { write([]); try { sessionStorage.removeItem("comboCancelled"); } catch (e) {} changed(); }
@@ -139,8 +176,7 @@
       const gk = x.combo.no + "." + x.combo.set;
       if (seen[gk]) return; seen[gk] = true;
       if (setComplete(cart, x.combo.no, x.combo.set)) return;
-      const tag = "~c" + gk;
-      for (let j = 0; j < cart.length; j++) if (cart[j].endsWith(tag)) cart[j] = String(parse(cart[j]).id);
+      stripSet(cart, x.combo.no, x.combo.set);
       noteCancelled(x.combo.no); ch = true;
     });
     if (ch) write(cart);
@@ -163,8 +199,7 @@
   function setComplete(cart, no, set) {
     const d = DEFS[no];
     if (!isLive(d)) return false;
-    const tag = "~c" + no + "." + set;
-    const ids = cart.filter((k) => String(k).endsWith(tag)).map((k) => parse(k)).filter(Boolean).map((x) => x.id).sort((a, b) => a - b);
+    const ids = cart.filter((k) => inSet(k, no, set)).map((k) => parse(k).id).sort((a, b) => a - b);
     return ids.length === d.ids.length && ids.every((x, i) => x === d.ids[i]);
   }
   function addCombo(no, ids) {
@@ -173,7 +208,7 @@
     const want = (ids || []).map(Number).sort((a, b) => a - b);
     if (!isLive(d) || want.length !== d.ids.length || !want.every((x, i) => x === d.ids[i])) return 0;
     const ps = d.ids.map((id) => BY_ID[id]);
-    if (ps.some((p) => !p || hasOptions(p) || room(p) < 1)) return 0;
+    if (ps.some((p) => !p || room(p) < 1)) return 0;     // option-wala product o cholbe, rong/size porer dhape bachbe
     const cart = read(), used = {};
     cart.forEach((k) => { const x = parse(k); if (x && x.combo && x.combo.no === no) used[x.combo.set] = true; });
     let set = 1; while (used[set]) set++;
@@ -242,6 +277,7 @@
 
   window.Store = {
     MAX: MAX_PER_PRODUCT, BY_ID, colorsOf, sizesOf, hasOptions,
+    setOption, applyOption, optionSelects, pending, needsOption,
     keyOf, parse, read, add, remove, removeSet, clear, lines, label,
     remaining, isOut, room, loadStock,
     setCombos, addCombo, priced, cancelled, ackCancelled, comboReady
