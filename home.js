@@ -77,7 +77,7 @@
 
   // ---- Settings -----------------------------------------------------
   const CHECKOUT_URL = "checkout.html";
-  const CAT_LABEL = { toys: "Toys", clothing: "Clothing", accessories: "Accessories", combo: "Combo Offer" };
+  const CAT_LABEL = { toys: "Toys", clothing: "Clothing", shoes: "Shoes", bags: "Bags", feeding: "Feeding", care: "Care", accessories: "Accessories", bedding: "Bedding", learning: "Learning", combo: "Combo Offer" };
   // -------------------------------------------------------------------
 
   const money = (n) => "৳" + n.toLocaleString("en-US");

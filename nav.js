@@ -19,11 +19,17 @@
       const sameFile = fileOf(url.pathname) === page;
       let on = sameFile;
       if (sameFile && page === "shop.html") on = (url.searchParams.get("cat") || "all") === current;
+      // Home page e: #offer-zone / #combo-offer hole oi menu active, na hole Home
+      if (sameFile && page === "index.html") on = (url.hash || "#home") === (location.hash === "#offer-zone" || location.hash === "#combo-offer" ? location.hash : "#home");
       a.classList.toggle("active", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    // Menu onek lomba hole (phone e scroll hoy), active category ta jate dekha jay
+    const act = document.querySelector(".links a.active");
+    if (act && act.closest(".links")) { const box = act.closest(".links"); box.scrollLeft = Math.max(0, act.offsetLeft - (box.clientWidth - act.offsetWidth) / 2); }
   };
   window.setNavActive();
+  window.addEventListener("hashchange", () => window.setNavActive());
 
   // ===== Highlight the header icon of the current page =====
   document.querySelectorAll(".top-actions a[data-page]").forEach((a) => {

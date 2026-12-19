@@ -339,6 +339,28 @@ function initZone(CFG) {
   }
   const go = (d) => { if (bigList().length > 1 && !allSoon()) show(cur + d, d); };
 
+  // Menu theke ("index.html#offer-zone" / "#combo-offer") ashle ei section e niye ashe.
+  // Section data load hoye dekha deya porjonto opekkha kore, tai prothom render er por scroll kori.
+  let jumped = false, userMoved = false;
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach((ev) => window.addEventListener(ev, () => { userMoved = true; }, { passive: true }));
+  function jumpHere(force) {
+    if (location.hash !== "#" + CFG.sec || sec.hidden) return;
+    if (jumped && !force) return;
+    jumped = true;
+    sec.scrollIntoView({ behavior: "auto", block: "start" });
+    // chhobi/onno section load hoye layout sorle ekbar thik kore dei (jodi user nije scroll na kore thake)
+    setTimeout(() => { if (!userMoved && location.hash === "#" + CFG.sec) sec.scrollIntoView({ behavior: "auto", block: "start" }); }, 800);
+  }
+  window.addEventListener("hashchange", () => {
+    if (location.hash !== "#" + CFG.sec) return;
+    if (!loaded) { jumped = false; return; }           // load hole nijei jabe
+    if (sec.hidden) { toast(CFG.emptyMsg); return; }   // ei mUhurte kono offer nai
+    userMoved = false; jumpHere(true);
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href$="#' + CFG.sec + '"]');
+    if (a && location.hash === "#" + CFG.sec && loaded && sec.hidden) toast(CFG.emptyMsg);   // ekhon-i oi hash e achi, tai hashchange hobe na
+  });
   function renderAll() {
     if (!open) return;
     allEl.innerHTML = list.map(allCardHTML).join("");
@@ -348,6 +370,7 @@ function initZone(CFG) {
     build();
     if (!loaded || !items.length) { sec.hidden = true; stage.innerHTML = ""; return; }
     sec.hidden = false;
+    jumpHere();
     const soonAll = allSoon();
     if (soonAll) open = false;
     stage.innerHTML = "";
