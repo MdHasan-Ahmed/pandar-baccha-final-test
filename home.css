@@ -382,3 +382,16 @@
   .hero-slide{justify-content:flex-end}
   .hero-dots{margin-right:12px}
 }
+
+
+/* ===== Shob section er title + subtitle "কী খুঁজছেন?" (category) er hubohu same: font, size, color, spacing ===== */
+/* (shudhu nicher bakano underline nai. Offer Zone ar Combo Offer er style offers.css e ekoi rokom kora ache) */
+#best-seller .sec-head,#new-arrival .sec-head,#why-us .sec-head,#how-to-order .sec-head,#reviews .sec-head{margin-bottom:18px;max-width:900px;text-align:center}
+#best-seller .sec-head h2,#new-arrival .sec-head h2,#why-us .sec-head h2,#how-to-order .sec-head h2,#reviews .sec-head h2{
+  font-family:"Noto Sans Bengali",sans-serif;font-weight:800;color:var(--cha);font-size:clamp(1.9rem,4vw,2.8rem);line-height:1.3}
+#best-seller .sec-head h2 em,#new-arrival .sec-head h2 em,#why-us .sec-head h2 em,#how-to-order .sec-head h2 em,#reviews .sec-head h2 em{
+  display:block;width:fit-content;margin:4px auto 0;padding:0 4px;font-style:normal;font-size:clamp(1.05rem,2vw,1.4rem);font-weight:600;color:var(--green-d)}
+@media (min-width:961px){
+  #best-seller .sec-head h2,#new-arrival .sec-head h2,#why-us .sec-head h2,#how-to-order .sec-head h2,#reviews .sec-head h2{line-height:1.15}
+  #best-seller .sec-head h2 em,#new-arrival .sec-head h2 em,#why-us .sec-head h2 em,#how-to-order .sec-head h2 em,#reviews .sec-head h2 em{margin-top:0}
+}
