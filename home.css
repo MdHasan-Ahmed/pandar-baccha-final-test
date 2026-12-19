@@ -497,3 +497,12 @@
   .tp-card .actions .btn{padding:6px 10px;font-size:.82rem;white-space:nowrap}
   .tp-card .actions.single .btn{padding:6px 14px}
 }
+
+
+/* ===== Best Seller: 740px er niche chhobi bame, tothyo daane right-align ===== */
+@media (max-width:740px){
+  .tp-info{align-items:flex-end;text-align:right}
+  .tp-info .name{text-align:right}
+  .tp-price{justify-content:flex-end;flex-wrap:wrap}
+  .tp-card .actions{justify-content:flex-end}
+}
