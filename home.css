@@ -395,3 +395,9 @@
   #best-seller .sec-head h2,#new-arrival .sec-head h2,#why-us .sec-head h2,#how-to-order .sec-head h2,#reviews .sec-head h2{line-height:1.15}
   #best-seller .sec-head h2 em,#new-arrival .sec-head h2 em,#why-us .sec-head h2 em,#how-to-order .sec-head h2 em,#reviews .sec-head h2 em{margin-top:0}
 }
+
+/* Best Seller slider: wide card gulo smooth slide hobe (2 ta ek sathe, choto screen e 1 ta) */
+.sl-slider.wide{--pv:2;--gap:20px}
+@media (max-width:1000px){.sl-slider.wide{--pv:1}}
+.bs-sl .sl-track{transition:transform .7s cubic-bezier(.45,0,.2,1);will-change:transform}
+.bs-sl .tp-card{height:100%}

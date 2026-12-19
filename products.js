@@ -27,7 +27,7 @@
 //   desc     bistarito bornona. Notun line (\n) dile alada paragraph hobe
 //   features ["...", "..."]  bullet list (✓ chinho shoho)
 //   specs    { "উপাদান": "কটন", "সাইজ": "২৫ সেমি" }  table
-//   best     true  dile home page er "বেস্ট সেলার" section e dekhabe (max 4 ta)
+//   best     true  dile home page er "বেস্ট সেলার" section e slide hobe (max 5 ta)
 //   related  [5, 3, 2]  "আরও পছন্দ হতে পারে" e ei id er product gulo dekhabe (max 8)
 //
 // COMMA: prottek product er pore comma (,) thakbe, shudhu shesh product e thakbe na.
